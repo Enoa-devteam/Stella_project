@@ -1,3 +1,11 @@
+## Current Handoff — Dependabot Python 更新任务（2026-11-29）
+
+- Current Objective：`codex/dependabot-pip-fix` 基于 2674c59，只在 pip 配置为 NumPy 增加 `<=2.2.6` 更新过滤。等待 main 上的托管任务验收。
+- Verification Evidence：[失败运行](https://github.com/Enoa-devteam/stella_project/actions/runs/46088814025)、`progress.md` 同日记录、`feature_list.json` 的 `DEPENDABOT-PIP-NUMPY`。
+- Blockers：main 要求代码所有者批准。#226 需要 Cometa M0 实录，#227 需要 MCP 2.x HTTP 适配。
+- Recommended Next Step：修复合并后，在 [Dependabot 更新配置](https://github.com/Enoa-devteam/stella_project/network/updates) 对根目录 pip 执行 Check for updates，确认新运行 success，且 NumPy 不再报 `Expected content to change!`。
+- Files：`.github/dependabot.yml` 与本轮状态记录。原工作区仍用于其他任务。
+
 ## Current Handoff — OneBot V12 接入（2026-11-25）
 
 - Current Objective：PR #184（分支 `feat/onebot-v12-core-adapters`）实现 #134：短路非 OneBot 适配器、OneBot V12 实验性接入；#134 已以 not planned 关闭。

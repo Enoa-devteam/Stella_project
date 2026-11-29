@@ -1,8 +1,31 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-11-29",
   "active_feature": "AOEDE-MNEME-BENCH-IMPL",
   "features": [
+    {
+      "id": "DEPENDABOT-PIP-NUMPY",
+      "name": "恢复 Dependabot 的 Python 版本更新任务",
+      "description": "绕开 Python 3.10 更新器尝试重写现有 NumPy 下限时的异常。",
+      "status": "blocked",
+      "dependencies": [],
+      "scope": [".github/dependabot.yml", "Dependabot PR 审阅与状态交接"],
+      "done_criteria": [
+        "从失败日志确认依赖、版本和错误",
+        "验证配置只排除 NumPy 现有下限及更旧版本",
+        "修复进入 main 后，GitHub 托管的 pip 版本更新任务成功"
+      ],
+      "evidence": [
+        {
+          "command": "gh run view 46088814025 --log-failed",
+          "result": "numpy 2.2.6，RequirementReplacer 报 Expected content to change!；45763868192 同样失败。"
+        },
+        {
+          "command": "PyYAML + packaging + PyPI NumPy 发布元数据",
+          "result": "Python 3.10.22 唯一候选 2.2.6 被过滤；3.11.16 和 3.12.14 的最高候选仍为 2.4.6 和 2.5.5。等待合并后验证托管任务。"
+        }
+      ]
+    },
     {
       "id": "XPLAT-PLAN",
       "name": "GitNexus代码图谱与跨平台执行方案",

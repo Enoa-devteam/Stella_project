@@ -1,3 +1,12 @@
+## 2026-11-29 — Dependabot Python 更新故障与 PR 审阅
+
+- Scope：检查 `main`（2674c59）的 5 个开放 Dependabot PR 和托管更新日志，修复根目录 pip 更新任务。托管复跑待验证，任务 `DEPENDABOT-PIP-NUMPY` 保持 blocked。
+- 结果：pip 更新两次失败。更新器在 Python 3.10.22 下选到 NumPy 2.2.6，尝试重写已有的 `numpy>=2.2.6,<3`，报 `Expected content to change!`。增加仅针对 NumPy 的 `<=2.2.6` 更新过滤。npm、Cargo、Actions 和 Docker 最近的版本更新任务成功。见 [失败运行](https://github.com/Enoa-devteam/stella_project/actions/runs/46088814025)。
+- 评审：#228 Pillow、#229 Ruff、#230 pytest-asyncio 建议批准后合并。#226 需 Cometa M0 实录复测。#227 需先适配 MCP 2.x，隔离环境复现 `_sdk_http` 导入错误，现有平台锁也已选中 2.3.0。5 个 PR 的 CI 均通过，分支规则均要求代码所有者批准。
+- Evidence：YAML 差分和 PyPI 候选过滤验证通过。GitNexus upstream impact 对 Dependabot YAML 为 UNKNOWN，读取 GitHub 日志与配置规则补证。`python scripts/check_docs.py`（131 files，0 errors）、文档合同测试（6 passed）、Ruff、`git diff --check` 通过。
+- Next：修复经审批进入 main 后，在 Dependency graph → Dependabot 为根目录 pip 执行 Check for updates，核对新任务结论和 NumPy 过滤日志。当前 5 个开放 Python PR 已达到配置上限。
+- Files：`.github/dependabot.yml`、`feature_list.json`、`progress.md`、`session-handoff.md`。
+
 ## 2026-11-27 — README 重写与全量文档对账
 
 - Scope：按维护者草稿重写 README（中英），并核对 docs 全部现行正文与当前源码是否一致。分支 `docs/readme-refresh`（worktree `E:/stella/stella_project-readme`，基于 origin/main 4cccd78）。

@@ -13,6 +13,11 @@ updates:
     groups:
       python-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # Python 3.10 selects NumPy 2.2.6, which is already our minimum.
+      # The pip updater fails when it tries to write that same requirement.
+      - dependency-name: numpy
+        versions: ["<=2.2.6"]
 
   # Dashboard（Vue，pnpm-lock.yaml）
   - package-ecosystem: npm
