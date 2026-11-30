@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "active_feature": "AOEDE-MNEME-BENCH-IMPL",
   "features": [
     {
@@ -2589,6 +2589,37 @@
         "PR #184",
         "progress.md 2026-11-25「OneBot V12 接入与非 OneBot 适配器短路」",
         "已知缺口 #186；测试异常 #185"
+      ]
+    },
+    {
+      "id": "LICENSE-ARTWORK",
+      "name": "Stella 代码与原创美术资源授权规范化",
+      "description": "按维护者确认的原创作者授权，删除项目自定义 AGPL 附则，代码沿用 AGPL v3，39 个原创美术资源路径采用 CC BY-NC-SA 4.0。",
+      "status": "done",
+      "dependencies": [],
+      "scope": [
+        "根 LICENSE、原创美术资源清单及 CC BY-NC-SA 4.0 正文",
+        "中英文 README、贡献指南及 PR 模板",
+        "Docker 构建上下文及镜像许可标记"
+      ],
+      "done_criteria": [
+        "根 LICENSE 与 FSF AGPL 第 3 版原文一致，自定义附则已删除",
+        "CC BY-NC-SA 4.0 正文、39 个有效路径和原徽标署名齐备，第三方模板文件另列",
+        "贡献入口同步，Python/Rust ZIP 和安装资源目录包含两份许可证及美术授权清单"
+      ],
+      "evidence": [
+        {
+          "command": "官方许可证正文与 Git 路径核对（PR 基于 5f9002f）",
+          "result": "GNU AGPL v3 与 CC BY-NC-SA 4.0 正文与官方文本一致（CC 正文末尾空行已整理）。39 个资源路径有效，桌面端 16 个图标与安装器副本完全相同。"
+        },
+        {
+          "command": "python scripts/check_docs.py + git diff --check",
+          "result": "文档与状态校验通过，0 errors。"
+        },
+        {
+          "command": "python -m pytest tests/test_product_profiles.py tests/test_release_layout.py -q",
+          "result": "30 passed。隔离夹具另验证 2 个 Standalone ZIP 和 4 个 OneClick 安装资源目录保留三份授权文件。Docker 仅静态核对。"
+        }
       ]
     }
   ]

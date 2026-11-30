@@ -34,11 +34,11 @@
 - [ ] 我没有提交 `.env`、API 密钥、聊天记录、数据库、运行日志或其他敏感数据。
 - [ ] 代码、测试和文档已同步更新，或我已说明为什么不需要更新。
 - [ ] 该 PR 聚焦于一个主题；如仍在讨论中，我已将其标记为 Draft。
-- [ ] 我同意本项目的 [AGPL v3.0 许可](../LICENSE)及适用的附加条款。
+- [ ] 我有权按适用的许可证提交本次贡献（[代码 AGPL v3.0](../LICENSE)，[原创美术资源 CC BY-NC-SA 4.0](../assets/LICENSE.assets.txt)）。
 
 - [ ] I have read the [Contributing Guide](CONTRIBUTING.md).
 - [ ] I searched for duplicate Issues and PRs.
 - [ ] I did not include `.env` files, API keys, chat transcripts, databases, runtime logs, or other sensitive data.
 - [ ] Code, tests, and documentation are synchronized, or I explained why an update is unnecessary.
 - [ ] This PR is focused on one topic; I marked it as Draft if discussion is still ongoing.
-- [ ] I agree to the project’s [AGPL v3.0 license](../LICENSE) and applicable additional terms.
+- [ ] I have the right to submit this contribution under its applicable license ([AGPL v3.0 for code](../LICENSE), [CC BY-NC-SA 4.0 for original artwork](../assets/LICENSE.assets.txt)).

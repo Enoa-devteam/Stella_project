@@ -1,3 +1,10 @@
+## 2026-11-30 — Stella 代码与原创美术资源授权规范化
+
+- Scope 与结果。完成 LICENSE-ARTWORK。删除自定义 AGPL 附则，代码沿用 AGPL v3。39 个路径适用 CC BY-NC-SA 4.0，清单保留原徽标作者 Ruuuuusty 的署名并单列第三方模板文件。
+- Files。根 LICENSE、assets 下的授权清单与 CC 正文、中英文 README、贡献指南、PR 模板、Dockerfile、.dockerignore 与任务状态。
+- Evidence。两份许可证正文与官方原文一致（CC 正文末尾空行已整理），39 个资源路径均已跟踪。定向发布测试 30 passed，另验证 2 个 Standalone ZIP 与 4 个 OneClick 安装资源目录包含授权文件。文档检查与 diff 检查通过。
+- Blockers 与 Next。本地 Docker 守护进程未运行，镜像仅做静态核对。后续发布时验收实际构建产物。
+
 ## 2026-11-29 — Dependabot Python 更新故障与 PR 审阅
 
 - Scope：检查 `main`（2674c59）的 5 个开放 Dependabot PR 和托管更新日志，修复根目录 pip 更新任务。托管复跑待验证，任务 `DEPENDABOT-PIP-NUMPY` 保持 blocked。

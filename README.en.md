@@ -10,7 +10,8 @@
 
 [![CI](https://github.com/Enoa-devteam/stella_project/actions/workflows/ci.yml/badge.svg)](https://github.com/Enoa-devteam/stella_project/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Enoa-devteam/stella_project)](https://github.com/Enoa-devteam/stella_project/releases)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
+[![Code license: AGPL v3](https://img.shields.io/badge/Code-AGPL%20v3-blue.svg)](LICENSE)
+[![Artwork license: CC BY-NC-SA 4.0](https://img.shields.io/badge/Artwork-CC%20BY--NC--SA%204.0-orange.svg)](assets/LICENSE.assets.txt)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![NoneBot2](https://img.shields.io/badge/NoneBot-2-ea5252)](https://nonebot.dev/)
 [![OneBot](https://img.shields.io/badge/OneBot-V11%20%2F%20V12-black)](https://onebot.dev/)
@@ -138,7 +139,8 @@ Use the [documentation index](docs/README.en.md) for guides, architecture, refer
 
 ## 📄 License
 
-This project is released under the **[GNU Affero General Public License v3.0](LICENSE)** (AGPL v3.0) and comes with **additional terms that don’t conflict with the main license**. See the LICENSE file and the copyright notices at the top of each source file for details.
+- **Code** is licensed under the [GNU Affero General Public License v3.0](LICENSE). Stella code without a separate version declaration is available under version 3 or any later version. Copyright © 2026 Stella Project Contributors.
+- **Original artwork** is licensed under [CC BY-NC-SA 4.0 (Attribution–NonCommercial–ShareAlike)](assets/CC-BY-NC-SA-4.0.txt). See the [artwork license notice](assets/LICENSE.assets.txt) for covered files and attribution.
 
 ## 💛 Acknowledgements
 

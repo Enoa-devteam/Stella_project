@@ -78,6 +78,6 @@ Commit messages may be written in Chinese or English and should briefly describe
 
 ## 许可 / License
 
-提交到本项目的内容应允许在项目 [AGPL v3.0](../LICENSE) 许可及其中适用的附加条款下发布。提交 PR 即表示你有权提交这些内容。
+代码贡献按 [AGPL v3.0](../LICENSE) 发布，纳入[美术资源授权清单](../assets/LICENSE.assets.txt)的原创美术贡献按 CC BY-NC-SA 4.0 发布。提交 PR 即表示你有权按对应许可证提交这些内容。
 
-Contributions must be distributable under the project’s [AGPL v3.0](../LICENSE) license and applicable additional terms. By opening a PR, you confirm that you have the right to submit the contribution.
+Code contributions are released under the [AGPL v3.0](../LICENSE). Original artwork contributions covered by the [artwork license notice](../assets/LICENSE.assets.txt) are released under CC BY-NC-SA 4.0. By opening a PR, you confirm that you have the right to submit your contribution under its applicable license.
