@@ -1,109 +1,58 @@
-Stella — Original Artistic Assets License
+Stella Original Artwork
 Copyright (C) 2026 Stella Project Contributors
 
-This file contains the licensing terms and the complete scope
-definition for the original artistic assets included in the Stella
-project.
+The files under "Licensed files" are licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International license
+(CC-BY-NC-SA-4.0).
 
-These assets are part of the "Program" as defined in the GNU Affero
-General Public License version 3 (AGPL-3.0), and are subject to the
-terms of the AGPL-3.0 as well as the Additional Permissions set forth
-in the root LICENSE file of this project.
+License URL
+https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-In the event of any conflict between the terms of this file and the
-root LICENSE file, the root LICENSE file shall govern.
+The official license text is included in CC-BY-NC-SA-4.0.txt alongside
+this notice. You may share and adapt the artwork for noncommercial
+purposes under the license. When sharing, give appropriate credit, link
+to the license, and indicate changes. Share adaptations under the same
+license or a license Creative Commons has designated as compatible.
 
-========================================================================
-1. DEFINITION OF ARTISTIC ASSETS
+Attribution
 
-For the purposes of this project, "Artistic Assets" means the original
-visual, graphic, typographic, audio, and design works that are included
-in the Program and identified in Section 3 of this file.
+Original Stella logo by Ruuuuusty (https://space.bilibili.com/650991829).
+The logo SVG variants and application icons are derived from the Stella
+logo. The loading SVG was generated from the included Cinema 4D scene.
 
-This definition includes original source images, textures, previews,
-compressed variants, generated artwork, and platform-specific copies
-of those works. The scope is determined by the complete file list in
-Section 3 and is not limited to one particular directory or file
-extension.
+Source
+https://github.com/Enoa-devteam/Stella_project
 
-The following third-party template assets are not Artistic Assets under
-this file and remain subject to their own applicable terms:
+Licensed files (paths relative to the repository root)
 
-    - stella-installer/src/assets/javascript.svg
-    - stella-installer/src/assets/tauri.svg
-
-========================================================================
-2. SCOPE OF LICENSE
-
-The Artistic Assets listed in Section 3 are covered by the AGPL-3.0 as
-part of the Program, with the following additional permissions and
-scope clarifications as permitted under AGPL-3.0 Section 7:
-
-2.1 Use as an Integral Part of the Program
-
-    Artistic Assets may be used, copied, modified, and conveyed solely
-    as an integral part of the Program (modified or unmodified). They
-    may not be extracted, detached, or used independently in separate
-    projects or works without the express written permission of the
-    copyright holders.
-
-2.2 Source Code vs. Source Format
-
-    For the purposes of AGPL-3.0 Section 1 ("Source Code"):
-
-    (a) The "preferred form of the work for making modifications to it"
-        for Artistic Assets means the standard compressed or compiled
-        distribution format in which each asset is distributed with the
-        Program, such as JPEG, PNG, ICO, or ICNS.
-
-    (b) No obligation is created to provide editable source files
-        (such as layered image files, raw design project files, or
-        unprocessed source material) as part of the Corresponding Source,
-        unless you voluntarily choose to do so.
-
-2.3 Attribution
-
-    When conveying the Program or a modified version thereof, you must
-    preserve all copyright notices embedded within the Artistic Assets
-    and provide reasonable attribution to the Stella Project in any
-    documentation or about-screen accompanying the conveyed work.
-
-2.4 Trademark and Branding
-
-    This license does not grant any rights to use the Stella Project
-    name, logo, or other trademarks for any purpose without prior
-    written consent.
-
-2.5 Adding or Replacing Assets
-
-    For each release, every new or replaced original Artistic Asset
-    must be added to the complete file list in Section 3. A file is not
-    covered by this supplement merely because it has an image, audio,
-    font, model, or design-related extension; it must be identified in
-    Section 3 or covered by a later version of this file.
-
-========================================================================
-3. COMPLETE LIST OF ARTISTIC ASSETS
-
-The following is the complete file-by-file list of original Artistic
-Assets included in this project:
-
-Original artwork and image resources:
-
+Original artwork, logo variants, and Cinema 4D source
     assets/pic/Stella_logo_origin.jpg
     assets/pic/Title_Image(First_Edition).jpg
     assets/pic/Title_Image(Second_Edition)_Compressed_version.jpg
     assets/pic/Title_Image(Second_Edition).jpg
     assets/pic/Stella_logo_animated.svg
     assets/pic/Stella_logo_loading.svg
-
-3D model source of the stella logo (Cinema 4D scene used to generate
-assets/pic/Stella_logo_loading.svg):
-
     assets/model/CBHB.c4d
 
-Application icon resources derived from the Stella artwork:
+Desktop application icons
+    desktop/src-tauri/icons/128x128.png
+    desktop/src-tauri/icons/128x128@2x.png
+    desktop/src-tauri/icons/32x32.png
+    desktop/src-tauri/icons/Square107x107Logo.png
+    desktop/src-tauri/icons/Square142x142Logo.png
+    desktop/src-tauri/icons/Square150x150Logo.png
+    desktop/src-tauri/icons/Square284x284Logo.png
+    desktop/src-tauri/icons/Square30x30Logo.png
+    desktop/src-tauri/icons/Square310x310Logo.png
+    desktop/src-tauri/icons/Square44x44Logo.png
+    desktop/src-tauri/icons/Square71x71Logo.png
+    desktop/src-tauri/icons/Square89x89Logo.png
+    desktop/src-tauri/icons/StoreLogo.png
+    desktop/src-tauri/icons/icon.icns
+    desktop/src-tauri/icons/icon.ico
+    desktop/src-tauri/icons/icon.png
 
+Installer application icons
     stella-installer/src-tauri/icons/128x128.png
     stella-installer/src-tauri/icons/128x128@2x.png
     stella-installer/src-tauri/icons/32x32.png
@@ -121,21 +70,8 @@ Application icon resources derived from the Stella artwork:
     stella-installer/src-tauri/icons/icon.ico
     stella-installer/src-tauri/icons/icon.png
 
-========================================================================
-4. RELATIONSHIP TO THE ROOT LICENSE
+The following third-party template assets are governed by their
+respective licenses.
 
-This LICENSE.assets.txt serves as a supplement to the Additional
-Permissions defined in the root LICENSE file of the Stella project,
-specifically as an elaboration of the "Artistic Assets" clause
-contained therein.
-
-All terms and conditions of the GNU Affero General Public License
-version 3, as well as any additional permissions or terms stated in
-the root LICENSE, apply to the Artistic Assets listed in Section 3.
-
-The third-party assets identified in Section 1 are not relicensed by
-this file. Their respective copyright notices and license terms remain
-applicable.
-
-========================================================================
-END OF LICENSE.assets.txt
+    stella-installer/src/assets/javascript.svg
+    stella-installer/src/assets/tauri.svg

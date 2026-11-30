@@ -1,3 +1,10 @@
+## 2026-11-30 — Stella 授权规范化已完成
+
+- Current Objective。LICENSE-ARTWORK 的授权文件及公开说明已更新，完成本地交付。
+- Verification Evidence。见 [progress.md](progress.md) 同日记录。两份正文匹配官方原文，文档与发布检查通过。
+- Blockers。Docker 守护进程未运行，实际镜像与安装 EXE 未重新构建。
+- Recommended Next Step。本条可归档，在下一次发布核对镜像及安装 EXE 的授权文件。以下既有评测交接继续保留。
+
 ## Current Handoff — Dependabot Python 更新任务（2026-11-29）
 
 - Current Objective：`codex/dependabot-pip-fix` 基于 2674c59，只在 pip 配置为 NumPy 增加 `<=2.2.6` 更新过滤。等待 main 上的托管任务验收。

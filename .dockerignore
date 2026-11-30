@@ -98,8 +98,10 @@ tests
 scripts
 design_docs
 assets
-# dashboard 构建阶段引用的动态 Logo（BackendOfflinePage），其余 assets 仍排除。
+# Dashboard 使用动态 Logo，镜像也随附该美术资源的授权声明和正文。
 !assets/pic/Stella_logo_loading.svg
+!assets/LICENSE.assets.txt
+!assets/CC-BY-NC-SA-4.0.txt
 dashboard/node_modules
 dashboard/dist
 webui/dist

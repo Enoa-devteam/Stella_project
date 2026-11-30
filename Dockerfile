@@ -32,7 +32,7 @@ FROM python:3.12-slim
 LABEL org.opencontainers.image.title="Stella" \
     org.opencontainers.image.description="Stella - 群聊 AI 伙伴（NoneBot2 + OneBot v11）" \
     org.opencontainers.image.source="https://github.com/Eternal-Wanderer-Vegetable/Stella_project" \
-    org.opencontainers.image.licenses="AGPL-3.0-only"
+    org.opencontainers.image.licenses="AGPL-3.0-only AND CC-BY-NC-SA-4.0"
 
 # tzdata：主动搭话、消息新鲜度判定都依赖本地时间语义（TZ），容器默认 UTC 会错；
 # fonts-noto-cjk：playwright 渲染插件卡片的中文字体——--with-deps 只装浏览器系统库
