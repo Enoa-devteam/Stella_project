@@ -10,8 +10,6 @@
 
 [![CI](https://github.com/Enoa-devteam/Stella_project/actions/workflows/ci.yml/badge.svg)](https://github.com/Enoa-devteam/Stella_project/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Enoa-devteam/Stella_project)](https://github.com/Enoa-devteam/Stella_project/releases)
-[![Code license: AGPL v3](https://img.shields.io/badge/Code-AGPL%20v3-blue.svg)](LICENSE)
-[![Artwork license: CC BY-NC-SA 4.0](https://img.shields.io/badge/Artwork-CC%20BY--NC--SA%204.0-orange.svg)](assets/LICENSE.assets.txt)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![NoneBot2](https://img.shields.io/badge/NoneBot-2-ea5252)](https://nonebot.dev/)
 [![OneBot](https://img.shields.io/badge/OneBot-V11%20%2F%20V12-black)](https://onebot.dev/)
