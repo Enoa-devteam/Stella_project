@@ -8,7 +8,9 @@
 - 尚未验收：Windows 发布 payload / 干净 VM、Markdown write-after-Rust retrieval parity、真实模型或 QQ；未访问真实 STELLA_HOME / 用户库。计划、feature 与 handoff 均记录该界限。
 - GitNexus：scope all 33 files / 70 symbols / 0 processes / LOW；compare origin/main 同为 33 / 70 / 0 / LOW；compare main 为 191 files / 589 symbols / 34 processes / CRITICAL（本地 main=53fcbb6，PR 基线 origin/main=28c714c1；主线累积差异 173 files，已另对 origin/main 复核）。三次检查均无 partial/truncated。
 - GitNexus UNKNOWN 补证：新 helper _sync_deleted_database_rows 无索引节点，rg 确认只有 _run 调用；identity mismatch 与 archive collision 用例已覆盖。
-- Next：提交并推送，创建 PR，等待 hosted CI 证据。
+- PR：#242 已创建于 https://github.com/Enoa-devteam/Stella_project/pull/242 ，当前 12 项 hosted checks pending（头提交 a3b2fb58f90bdbf5d05cdf9d1237cb7562aa700d）。
+- 状态记录提交前图检查：scope all 4 files / 3 symbols / 0 processes / LOW；compare origin/main 33 / 70 / 0 / LOW；compare main 191 / 590 / 34 / CRITICAL（同为 stale local main 累积差异）。均无 partial/truncated。
+- Next：跟踪 PR CI；按失败作业日志复核。CI 完成后同步状态，外部 Windows/QQ/model/Rust parity 验收仍需单独安排。
 
 ## 2026-12-01 — Mneme SQLite + Markdown 双存储实施启动
 
