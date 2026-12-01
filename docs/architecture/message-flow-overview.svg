@@ -2,13 +2,13 @@
   <title id="title">Stella message flow and memory loop</title>
   <desc id="description">Messages from QQ and WebChat are normalized and routed through the shared chat pipeline. Short-term context and capability routing prepare memory retrieval and optional tools in parallel, then a chat model generates and delivers a reply. A separate asynchronous path captures eligible messages, consolidates them into long-term memory, and makes them available to later retrieval.</desc>
   <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="strokeWidth">
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L10,5 L0,10 z" fill="#667b94"/>
     </marker>
-    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="strokeWidth">
+    <marker id="arrow-purple" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L10,5 L0,10 z" fill="#8269c7"/>
     </marker>
-    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="10" markerY="5" orient="auto" markerUnits="strokeWidth">
+    <marker id="arrow-green" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L10,5 L0,10 z" fill="#318572"/>
     </marker>
     <style>
