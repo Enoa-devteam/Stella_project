@@ -34,7 +34,29 @@ Python、SQL/FTS、embedding、缓存和 Rust 后端，内容相似不会扩大�
 均默认 `off`，支持 `shadow` / `enforce`。启用前按 [QQ 灰度清单](../reports/2026-10-05-qq-gray-rollout-checklist.md)
 验证真实模型与发送链路；主动核验缺少候选来源、对象不符或候选已变更时不应发送。
 数据修复使用 `tools/data_repair.py` 的来源驱动 preview/apply/revoke 与列级 CAS，不能把
-整片 space 批量改成某个人。当前分支 schema 24 与 Rust API 4 见 [后端说明](memory-rust-backend.md)。
+整片 space 批量改成某个人。当前分支 schema 25 与 Rust API 4 见 [后端说明](memory-rust-backend.md)。
+
+## SQLite 与 Markdown 双存储
+
+SQLite 是记忆的权威存储，继续负责检索/RAG、归属、证据和生命周期；Markdown 是 active
+记忆正文的可读、可编辑镜像，不生成候选或新证据。`MEMORY_MARKDOWN_SYNC_MODE` 默认 `off`，
+仅 `export` 可导出，`sync` 才允许将正文修改写回已存在的 SQLite 记忆。命令默认只预览，
+必须带 `--apply` 才写入；`sync` 会用 revision/hash 检测双边冲突，将冲突双方写入
+`_conflicts/`，显式归档或删除 Markdown 文件会保留正文到 `_archive/`。
+
+```bash
+MEMORY_MARKDOWN_SYNC_MODE=export python -m mneme.markdown_sync export
+MEMORY_MARKDOWN_SYNC_MODE=export python -m mneme.markdown_sync export --apply
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync sync
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync sync --apply
+python -m mneme.markdown_sync conflicts
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync resolve <memory-id> --accept markdown --apply
+```
+
+文件位于 `STELLA_HOME/memory/notes/`，按 scope 哈希分目录、按记忆 ID 哈希命名；不导出
+群号、用户 ID、原始来源、owner 或 evidence 字段。front matter 内有 Stella 管理的记忆 ID、
+版本、scope 引用和内容 hash；常规编辑只改正文。显式归档可删除文件或将 `archive` 设为 `true`。冲突通过 `resolve <memory-id> --accept sqlite|markdown --apply` 明确选择一侧。此同步是 CLI 操作，当前不会由 Bot
+常驻扫描、WebUI 自动扫描或文件变更监听器触发；`user_profiles` 与 `atomic_facts` 不在镜像范围。
 
 ## 三条设计原则
 

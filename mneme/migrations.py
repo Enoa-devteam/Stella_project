@@ -1063,6 +1063,137 @@ def migrate_v23(conn: sqlite3.Connection, ctx: MigrationContext) -> MigrationRes
     )
 
 
+def migrate_v25(conn: sqlite3.Connection, ctx: MigrationContext) -> MigrationResult:
+    """v25: add a content-free ledger/outbox and transactional memory change hooks."""
+    from mneme.schema import create_memories_table
+
+    # Fresh databases reach v25 before the additive schema sweep; guarantee the
+    # canonical table exists before installing triggers. Existing v24 rows are
+    # untouched and will be exported only after an explicit Markdown apply.
+    create_memories_table(conn)
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS memory_markdown_sync_state (
+            memory_id TEXT PRIMARY KEY,
+            revision INTEGER NOT NULL DEFAULT 0,
+            common_content_hash TEXT NOT NULL DEFAULT '',
+            common_metadata_hash TEXT NOT NULL DEFAULT '',
+            common_scope_ref TEXT NOT NULL DEFAULT '',
+            common_type TEXT NOT NULL DEFAULT '',
+            relative_path TEXT NOT NULL DEFAULT '',
+            sync_status TEXT NOT NULL DEFAULT 'pending'
+                CHECK (sync_status IN ('pending', 'synced', 'conflict', 'archived', 'error')),
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS memory_markdown_outbox (
+            memory_id TEXT PRIMARY KEY,
+            operation TEXT NOT NULL CHECK (operation IN ('upsert', 'archive', 'delete')),
+            sequence INTEGER NOT NULL DEFAULT 1,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS memory_markdown_revision_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            memory_id TEXT NOT NULL,
+            revision INTEGER NOT NULL,
+            action TEXT NOT NULL,
+            source TEXT NOT NULL,
+            old_hash TEXT NOT NULL DEFAULT '',
+            new_hash TEXT NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS memory_markdown_sync_lock (
+            lock_id INTEGER PRIMARY KEY CHECK (lock_id = 1),
+            token TEXT,
+            lease_expires_at REAL NOT NULL DEFAULT 0
+        )
+        """
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO memory_markdown_sync_lock (lock_id, token, lease_expires_at) "
+        "VALUES (1, NULL, 0)"
+    )
+
+    # Core columns exist across all supported schema start points. Newer metadata
+    # changes are also detected by the synchronizer's full scan, so a legacy v5/v9
+    # upgrade does not depend on columns that are added after versioned migrations.
+    columns = _columns(conn.cursor(), "memories")
+    tracked = [
+        name
+        for name in ("content", "type", "status", "group_shared_space", "user_id")
+        if name in columns
+    ]
+    changed = " OR ".join(f"OLD.{name} IS NOT NEW.{name}" for name in tracked)
+    update_columns = ", ".join(tracked)
+    conn.execute(
+        """
+        CREATE TRIGGER IF NOT EXISTS memory_markdown_outbox_insert
+        AFTER INSERT ON memories
+        BEGIN
+            INSERT INTO memory_markdown_outbox (memory_id, operation, sequence)
+            VALUES (NEW.id, CASE WHEN NEW.status = 'active' THEN 'upsert' ELSE 'archive' END, 1)
+            ON CONFLICT(memory_id) DO UPDATE SET
+                operation = excluded.operation,
+                sequence = memory_markdown_outbox.sequence + 1,
+                updated_at = CURRENT_TIMESTAMP;
+        END
+        """
+    )
+    conn.execute(
+        f"""
+        CREATE TRIGGER IF NOT EXISTS memory_markdown_outbox_update
+        AFTER UPDATE OF {update_columns} ON memories
+        WHEN {changed}
+        BEGIN
+            INSERT INTO memory_markdown_outbox (memory_id, operation, sequence)
+            VALUES (NEW.id, CASE WHEN NEW.status = 'active' THEN 'upsert' ELSE 'archive' END, 1)
+            ON CONFLICT(memory_id) DO UPDATE SET
+                operation = excluded.operation,
+                sequence = memory_markdown_outbox.sequence + 1,
+                updated_at = CURRENT_TIMESTAMP;
+        END
+        """
+    )
+    conn.execute(
+        """
+        CREATE TRIGGER IF NOT EXISTS memory_markdown_outbox_delete
+        AFTER DELETE ON memories
+        BEGIN
+            INSERT INTO memory_markdown_outbox (memory_id, operation, sequence)
+            VALUES (OLD.id, 'delete', 1)
+            ON CONFLICT(memory_id) DO UPDATE SET
+                operation = excluded.operation,
+                sequence = memory_markdown_outbox.sequence + 1,
+                updated_at = CURRENT_TIMESTAMP;
+        END
+        """
+    )
+    conn.execute(
+        "INSERT OR IGNORE INTO memory_markdown_outbox (memory_id, operation, sequence) "
+        "SELECT id, CASE WHEN status = 'active' THEN 'upsert' ELSE 'archive' END, 1 "
+        "FROM memories WHERE status = 'active'"
+    )
+    return MigrationResult(
+        version=25,
+        notes=[
+            "content-free Markdown state/outbox/revision ledger and sync lease created",
+            "memory insert/content/status/scope changes enqueue within the originating transaction",
+            "existing memory rows preserved; active rows queued for explicit export",
+        ],
+    )
+
+
 MIGRATIONS: dict[int, Callable[[sqlite3.Connection, MigrationContext], MigrationResult]] = {
     7: migrate_v7,
     8: migrate_v8,
@@ -1081,6 +1212,7 @@ MIGRATIONS: dict[int, Callable[[sqlite3.Connection, MigrationContext], Migration
     21: migrate_v21,
     22: migrate_v22,
     23: migrate_v23,
+    25: migrate_v25,
 }
 
 

@@ -1,3 +1,14 @@
+## Current Handoff — Mneme SQLite + Markdown 双存储实施
+
+- Current Objective：已按归档计划实现 WP01–WP07 的本地代码范围，正在完成最终 GitNexus 审查并开独立 PR；整体验收因全量套件环境失败及外部 package/RAG parity 缺口保留 NOT READY。
+- Branch / Base：`codex/mneme-markdown-dual-storage`，基于 `origin/main` `28c714c1aacd571fa34273b016611832172b437a`；运行目录为 Codex 管理 worktree，不含原工作区的未提交修改。
+- Feature State：`MNEME-MARKDOWN-DUAL-STORE-IMPL` 为唯一 active feature；AOEDE benchmark 标为 `blocked`，因 B05 full72 需单独模型调用预算、ChMap 评分点需重设且 B08 需明确平台授权，原实现/数据/报告范围仍归其独占。
+- Files：`mneme/markdown_sync.py`、兼容入口 `memory/markdown_sync.py`、schema 25 migration/native 常量、专项测试、双语架构/配置/数据库/backend 文档、message-flow manifest、计划和状态文件。
+- GitNexus Evidence：CLI 1.6.12 索引当前基线；`retrieve_memories` CRITICAL、晋升和 migration helpers HIGH、部分 schema constants/native promote UNKNOWN；调用者与图限制见计划 §3。源码补证确认 `mneme/memory_manager.py:587` 动态调用 `backend.promote(request)`。
+- Verification：定向 pytest 61 passed；cargo test 26 passed；Ruff、docs、fmt、flow manifest、diff check 通过；maturin 1.15.0 release wheel 导出 API 4/schema 25。全量 pytest 首次 4542 passed / 42 skipped / 2 failed；flow 漂移已修复，剩余 OneBot adapter 用例因临时环境 Alconna/nepattern 类型不兼容失败；manifest 修复后未重跑全量套件。
+- Blockers：Windows 发布 payload、干净 VM、真实 QQ/模型和 Markdown-write-after-Rust-retrieval parity 尚未验收。未读取真实 `STELLA_HOME` 或数据库。
+- Recommended Next Step：完成 GitNexus `detect-changes` all/compare 检查，提交并推送实现，创建 PR；记录 hosted CI 结果。若 CI 同样受 adapter dependency issue 影响，按证据修复依赖环境或保留 NOT READY，不掩盖失败。
+
 ## 2026-11-30 — Stella 授权规范化已完成
 
 - Current Objective。LICENSE-ARTWORK 的授权文件及公开说明已更新，完成本地交付。

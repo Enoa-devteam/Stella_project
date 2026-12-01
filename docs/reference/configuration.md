@@ -416,6 +416,23 @@ WebUI「提供商」页（`/#/providers`，后端 `webui/services/providers.py`�
 >
 > **存量积压不受影响**：本特性只阻止「关门期间新积压」的产生；升级前已入库的旧消息仍按既有排空（`CONSOLIDATION_SCHEDULE_INTERVAL`）与清理（`MESSAGE_CLEANUP_*`）策略处理。本地状态接口 `GET /stella/status` 的 `memory_capture` 段提供脱敏的就绪快照（状态/槽名/失败计数/下次重试），用于区分「采集不可用」与「存量积压未排空」。
 
+### 记忆 Markdown 镜像
+
+Markdown 镜像由显式 CLI 命令运行，不由 Bot 常驻扫描。每次默认只预览；必须带 `--apply` 才会写 Markdown 或 SQLite。镜像目录为 `STELLA_HOME/memory/notes/`。
+
+| 配置项 | 默认值 | 说明 |
+|---|---|---|
+| `MEMORY_MARKDOWN_SYNC_MODE` | `off` | `off` 关闭 apply；`export` 允许 SQLite → Markdown；`sync` 额外允许 Markdown 正文写回已有 SQLite 记忆 |
+
+```bash
+MEMORY_MARKDOWN_SYNC_MODE=export python -m mneme.markdown_sync export --apply
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync sync --apply
+python -m mneme.markdown_sync conflicts
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync resolve <memory-id> --accept sqlite --apply
+```
+
+SQLite 保留 RAG、归属、来源与 evidence。Markdown 只包含 active 记忆正文和受保护的同步标识；常规编辑只改正文。归档可删除该文件，或将 Stella front matter 中的 `archive` 设为 `true`。两边同时修改时不会互相覆盖，冲突副本写入 `_conflicts/`。
+
 ### 记忆候选提取（阶段 2）
 
 整合分两阶段执行：

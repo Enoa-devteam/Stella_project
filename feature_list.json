@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-30",
-  "active_feature": "AOEDE-MNEME-BENCH-IMPL",
+  "updated_at": "2026-12-01",
+  "active_feature": "MNEME-MARKDOWN-DUAL-STORE-IMPL",
   "features": [
     {
       "id": "DEPENDABOT-PIP-NUMPY",
@@ -9,7 +9,10 @@
       "description": "绕开 Python 3.10 更新器尝试重写现有 NumPy 下限时的异常。",
       "status": "blocked",
       "dependencies": [],
-      "scope": [".github/dependabot.yml", "Dependabot PR 审阅与状态交接"],
+      "scope": [
+        ".github/dependabot.yml",
+        "Dependabot PR 审阅与状态交接"
+      ],
       "done_criteria": [
         "从失败日志确认依赖、版本和错误",
         "验证配置只排除 NumPy 现有下限及更旧版本",
@@ -2403,7 +2406,7 @@
       "id": "AOEDE-MNEME-BENCH-IMPL",
       "name": "Stella 主动参与与记忆系统 Benchmark 实施与验收",
       "description": "按 B00-B08 顺序建立公开数据与中文联合评测，保留组件/生产等价/真实模型/平台验收边界。",
-      "status": "in_progress",
+      "status": "blocked",
       "dependencies": [
         "AOEDE-MNEME-BENCH-PLAN"
       ],
@@ -2487,6 +2490,10 @@
         {
           "report": "docs/reports/2026-11-25-issue-136-followups.md",
           "result": "Issue #136 follow-ups: evidence-gate context fix, compact stage-2 format with server-derived contracts, qwen M6 5-pair (before/after) and 15-pair runs (40/570 promoted, positive integration 1/15, negative overuse 6/15, no M0 control), embedding/hybrid offline rank/boundary, judge endpoint option. Full72, independent judge run and B06-B08 not run; product outcome NOT READY."
+        },
+        {
+          "report": "docs/reports/2026-11-11-proactive-memory-benchmark-b05.md",
+          "result": "Status update 2026-12-01: blocked pending a separately authorized cumulative model-call budget to resume M6 full72, a redesign decision for the remaining 261/417 ChMap points, and explicit B08 platform scope approval. Completed B00-B05 evidence remains intact; product acceptance stays NOT READY. The new user-requested dual-storage PR owns disjoint implementation files."
         }
       ]
     },
@@ -2619,6 +2626,76 @@
         {
           "command": "python -m pytest tests/test_product_profiles.py tests/test_release_layout.py -q",
           "result": "30 passed。隔离夹具另验证 2 个 Standalone ZIP 和 4 个 OneClick 安装资源目录保留三份授权文件。Docker 仅静态核对。"
+        }
+      ]
+    },
+    {
+      "id": "MNEME-MARKDOWN-DUAL-STORE-PLAN",
+      "name": "Mneme SQLite + Markdown 双存储同步工程计划",
+      "description": "基于 GitNexus 当前主线分析，规划长期记忆的 Markdown 可编辑视图、SQLite RAG 同步、schema/native 兼容、隐私边界、迁移回滚与分阶段验收。",
+      "status": "done",
+      "dependencies": [],
+      "scope": [
+        "docs/plans/2026-12-01-gitnexus-plan-mneme-markdown-dual-storage.md",
+        "docs/history/README.md / docs/history/README.en.md",
+        "feature_list.json / progress.md / session-handoff.md"
+      ],
+      "done_criteria": [
+        "计划绑定当前 PR 基线和 GitNexus impact，列明图限制、数据边界、迁移兼容、工作包、回滚和验收标准。",
+        "计划在中英文历史导航可达，任务状态与交接可恢复。"
+      ],
+      "evidence": [
+        {
+          "report": "docs/plans/2026-12-01-gitnexus-plan-mneme-markdown-dual-storage.md",
+          "result": "计划原始基线 bc17582 的图证据保留；执行基线 origin/main 28c714c1 经 GitNexus 1.6.12 重建，130160 nodes / 327653 edges / 1288 clusters / 788 flows。retrieve_memories 为 CRITICAL；晋升、schema additive、migration runner 和 memories DDL 的 HIGH 风险均保留；native promote / schema constants UNKNOWN 已做源码补证。"
+        },
+        {
+          "report": "docs/plans/2026-12-01-gitnexus-plan-mneme-markdown-dual-storage.md",
+          "result": "WP00 冻结 v1 为显式 CLI、默认 off/dry-run、正文编辑与显式归档、hashed scope/file keys、数据库租约和全量扫描兜底。"
+        }
+      ]
+    },
+    {
+      "id": "MNEME-MARKDOWN-DUAL-STORE-IMPL",
+      "name": "Mneme SQLite + Markdown 双存储同步实施",
+      "description": "按已归档 GitNexus 计划实现长期记忆的 Markdown 导出/编辑导入、SQLite RAG 同步、schema/native 合同和 opt-in 渐进启用。用户授权在 AOEDE benchmark 未关闭时使用独立 worktree/PR 并行；不得修改该任务所有权文件。",
+      "status": "in_progress",
+      "dependencies": [
+        "MNEME-MARKDOWN-DUAL-STORE-PLAN"
+      ],
+      "scope": [
+        "mneme/markdown_sync.py 与 memory/markdown_sync.py",
+        "mneme/schema.py、mneme/migrations.py、memory_rust/backend.py、memory_rust/native/src/schema.rs",
+        "markdown sync 专项 tests/fixtures",
+        "本计划、Mneme 架构/数据库/native 合同文档及状态三文件",
+        "core/observability/flows/message-flow.2a930ba38a51.json"
+      ],
+      "done_criteria": [
+        "schema 25 增量迁移在临时 v24 库可预览、备份、应用、重跑、回滚；历史 memory ID/内容/归属保持。",
+        "CLI 默认 off/dry-run；显式 apply 导出、导入、CAS 冲突处理与归档均可恢复，不导出 raw platform IDs 或 evidence。",
+        "Markdown 编辑后 SQLite 正文、FTS 与历史缓存版本一致；Python/Rust schema 常量一致，旧 wheel fail closed。",
+        "隔离 Python/native、迁移、文档、Ruff、cargo 和 packaging 验收完成；未完成的外部验收仍标 NOT READY。"
+      ],
+      "evidence": [
+        {
+          "report": "docs/plans/2026-12-01-gitnexus-plan-mneme-markdown-dual-storage.md",
+          "result": "WP00-WP07 本地实现范围完成：显式 Markdown 导入导出/冲突 resolve/archive，schema 25 outbox 与 native API 4/schema 25；RAG 保持以 SQLite 为入口。没有改 CRITICAL retrieve_memories 或晋升门槛。实现和验收边界见计划 §实施记录。 新 helper _sync_deleted_database_rows impact UNKNOWN/target not found；源码确认由 _run 单点调用，identity mismatch/archive collision 用例已覆盖。"
+        },
+        {
+          "command": "pytest tests/test_markdown_sync.py tests/test_migrations.py tests/test_message_store.py tests/test_memory_rust_selector.py -q; cargo test --manifest-path memory_rust/native/Cargo.toml --locked; maturin 1.15.0 release wheel build + isolated import",
+          "result": "Python targeted 63 passed, including deleted-row identity/archive collision safety；Rust 26 passed；release wheel successfully built and imported with BACKEND_API_VERSION=4 / MEMORY_SCHEMA_VERSION=25. Temporary DBs, paths and wheel only."
+        },
+        {
+          "command": "ruff check .; python3 scripts/check_docs.py; cargo fmt --manifest-path memory_rust/native/Cargo.toml -- --check; python3 scripts/generate_message_flow.py --check; git diff --check",
+          "result": "All passed; docs checker 131 files / 1460 local links / 577 migration anchors / 0 errors. Message-flow source drift was regenerated as message-flow.2a930ba38a51.json and check passed."
+        },
+        {
+          "command": "pytest tests -q; rerun failing test node",
+          "result": "Full suite: 4542 passed / 42 skipped / 2 failed. One source-hash manifest drift was fixed and its test/check passed. Remaining OneBot adapter test fails at import due temporary environment arclet-alconna/nepattern BasePattern generic arity (expected 3, got 2); full suite was not rerun after the manifest fix. Overall full-suite gate NOT READY."
+        },
+        {
+          "report": "docs/plans/2026-12-01-gitnexus-plan-mneme-markdown-dual-storage.md",
+          "result": "Windows release payload / clean VM, real QQ/model, and Markdown-write-after-Rust retrieval parity not run; actual STELLA_HOME and user databases not accessed. GitNexus 1.6.12 detect-changes all: 33 files / 70 symbols / 0 processes / LOW; compare origin/main same. Required compare main: 191 files / 589 symbols / 34 processes / CRITICAL because local main=53fcbb6 is stale versus PR target origin/main=28c714c1; 173 files are already merged in origin/main. All outputs had no partial/truncated marker. Hosted PR CI pending."
         }
       ]
     }

@@ -416,7 +416,7 @@ def test_schema_22_dry_run_and_upgrade_preserve_legacy_rows(tmp_path):
 
     preview = schema.migrate_to_latest(db_path, ctx=migration_ctx, dry_run=True)
     assert preview.ok
-    assert preview.from_version == 22 and preview.to_version == 24
+    assert preview.from_version == 22 and preview.to_version == 25
     conn = sqlite3.connect(db_path)
     try:
         assert conn.execute("SELECT version FROM schema_meta WHERE k='version'").fetchone() == (22,)
@@ -428,10 +428,10 @@ def test_schema_22_dry_run_and_upgrade_preserve_legacy_rows(tmp_path):
 
     migrated = schema.migrate_to_latest(db_path, ctx=migration_ctx)
     assert migrated.ok, migrated.to_markdown()
-    assert [step.version for step in migrated.steps] == [23]
+    assert [step.version for step in migrated.steps] == [23, 25]
     conn = sqlite3.connect(db_path)
     try:
-        assert conn.execute("SELECT version FROM schema_meta WHERE k='version'").fetchone() == (24,)
+        assert conn.execute("SELECT version FROM schema_meta WHERE k='version'").fetchone() == (25,)
         assert conn.execute("SELECT content FROM group_messages WHERE id=1").fetchone() == (
             "untouched legacy body",
         )

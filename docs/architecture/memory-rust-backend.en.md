@@ -6,7 +6,7 @@ The Python memory implementation in `mneme/` remains the default and fallback;
 `memory/*` is a compatibility alias layer that preserves module identity. The optional
 `stella-memory-rust` wheel exposes native retrieval and promotion through the
 `memory_rust` namespace. The current branch requires **backend API 4 and memory schema
-24** on both sides ([source contracts](../development/contracts.en.md)); the published 6.1.0 API 2/schema 18 contract is a historical snapshot; the wheel package version is independent of the application
+25** on both sides ([source contracts](../development/contracts.en.md)); the published 6.1.0 API 2/schema 18 contract is a historical snapshot; the wheel package version is independent of the application
 version.
 
 ## Runtime modes
@@ -46,7 +46,7 @@ Python integration retains those responsibilities.
 
 | Payload built from | Backend API | Memory schema | Python |
 | --- | ---: | ---: | --- |
-| Current branch source contract | 4 | 24 | 3.10+ (`abi3`) |
+| Current branch source contract | 4 | 25 | 3.10+ (`abi3`) |
 | Local Windows `_native.pyd` (isolated check, 2026-11-04) | 4 | 24 | Python 3.14.7 (local evidence) |
 | Stella `v6.1.0` native source (`stella-memory-rust 0.1.0`) | 2 | 18 | 3.10+ (`abi3`) |
 
@@ -56,11 +56,10 @@ compatibility**. Use the wheel shipped with the matching Stella release and
 verify its exported constants. Python and Rust owner/audience contracts must
 agree, including personal-memory scopes and source-bound promotion.
 
-On 2026-11-04, an isolated local check confirmed that `_native.pyd` exports API
-4/schema 24 and that `resolve_backend("rust")` selects it. The targeted
-compatibility/promotion tests passed (22); `scripts/validate_rust_fullchain.py`
-passed native retrieval smoke and Python/native promotion parity (`differ=false`)
-against temporary databases. This does not certify the release payload, a clean
+The 2026-11-04 local check is historical API 4/schema 24 evidence. Schema 25 adds
+the Markdown sync ledger without changing the native retrieval/promotion protocol;
+the wheel must still be rebuilt and checked for schema 25 before use with this
+branch. Historical local results do not certify the release payload, a clean
 Windows VM, or install/rollback acceptance.
 
 ## Release assets

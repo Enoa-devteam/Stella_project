@@ -405,6 +405,23 @@ How readiness is decided: the probe sends one minimal `"ping"` completion throug
 >
 > **Existing backlog is unaffected**: this feature only prevents *new* backlog from accumulating while the gate is closed. Rows persisted before the upgrade still follow the existing drain (`CONSOLIDATION_SCHEDULE_INTERVAL`) and cleanup (`MESSAGE_CLEANUP_*`) policies. The loopback status endpoint `GET /stella/status` exposes a sanitized readiness snapshot in its `memory_capture` section (state / slot / failure counters / next retry), letting you tell "capture unavailable" apart from "pre-existing backlog not yet drained".
 
+### Markdown Memory Mirror
+
+The Markdown mirror runs only through explicit CLI commands; the resident Bot does not scan for changes. Commands preview by default and require `--apply` to write Markdown or SQLite. The mirror directory is `STELLA_HOME/memory/notes/`.
+
+| Configuration | Default | Description |
+|---|---|---|
+| `MEMORY_MARKDOWN_SYNC_MODE` | `off` | `off` disables apply; `export` permits SQLite → Markdown; `sync` also permits Markdown body edits to update an existing SQLite memory |
+
+```bash
+MEMORY_MARKDOWN_SYNC_MODE=export python -m mneme.markdown_sync export --apply
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync sync --apply
+python -m mneme.markdown_sync conflicts
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync resolve <memory-id> --accept sqlite --apply
+```
+
+SQLite retains RAG, ownership, sources, and evidence. Markdown contains active memory bodies and protected sync identity; routine edits change only the body. Archive a note by deleting the file or setting `archive` to `true` in Stella's front matter. If both sides change, neither overwrites the other and conflict copies go to `_conflicts/`.
+
 ### Memory Candidate Extraction (Stage 2)
 
 Consolidation runs in two stages:
