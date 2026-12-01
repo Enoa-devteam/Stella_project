@@ -2699,7 +2699,11 @@
         },
         {
           "report": "https://github.com/Enoa-devteam/Stella_project/pull/242",
-          "result": "PR #242 open against main on codex/mneme-markdown-dual-storage. Hosted CI run 46624672224 and Dashboard CI run 46624672196 passed on head a539396cc516c6a3e504836da0123b33b7f80476; all 17 checks passed, including Python 3.10/3.11/3.12 full suites, all Rust crates, Windows native reliability, memory benchmark, documentation, flow, lint and security. PR is awaiting review; no merge was performed."
+          "result": "PR #242 is open against main on codex/mneme-markdown-dual-storage and awaiting review. Latest head 962cbb71b860b17b84debe8f1faa6fa6d437eaae passed GitHub CI run 46626296313 and Dashboard CI run 46626296334; all 17 checks passed, including Python 3.10/3.11/3.12 full suites, all Rust crates, Windows native reliability, memory benchmark, documentation, flow, lint and security. No merge performed."
+        },
+        {
+          "report": "https://github.com/Enoa-devteam/Stella_project/issues/243",
+          "result": "Filed follow-up acceptance issue #243 for Windows release payload/clean VM, isolated v24→v25 backup/restore and Markdown operations, and Rust/native retrieval parity after Markdown edits. Production STELLA_HOME and user databases remain out of scope. PR #242 remains open for review."
         }
       ]
     }

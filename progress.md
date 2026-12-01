@@ -10,7 +10,9 @@
 - GitNexus UNKNOWN 补证：新 helper _sync_deleted_database_rows 无索引节点，rg 确认只有 _run 调用；identity mismatch 与 archive collision 用例已覆盖。
 - PR：#242 已创建于 https://github.com/Enoa-devteam/Stella_project/pull/242 。提交 a539396cc516c6a3e504836da0123b33b7f80476 的 GitHub CI 与 Dashboard CI 全部通过：17 项 checks pass，含 Python 3.10/3.11/3.12 全量测试。
 - 状态记录提交前图检查：scope all 4 files / 3 symbols / 0 processes / LOW；compare origin/main 33 / 70 / 0 / LOW；compare main 191 / 590 / 34 / CRITICAL（同为 stale local main 累积差异）。均无 partial/truncated。
-- Next：等待 PR review，不自动合并。外部 Windows release payload/干净 VM、QQ/model 与 Markdown write-after-Rust retrieval parity 验收仍需单独安排。
+- Follow-up：已创建验收 Issue [#243](https://github.com/Enoa-devteam/Stella_project/issues/243)，覆盖 Windows release payload/干净 VM、隔离 v24→v25 迁移与恢复演练、Markdown 编辑后的 Rust/native retrieval parity；不得使用生产 STELLA_HOME 或用户数据库。PR #242 描述已回链。
+- 最新 PR head `962cbb71b860b17b84debe8f1faa6fa6d437eaae` 的 GitHub CI 与 Dashboard CI 均全绿（17 checks）；PR 仍等待 review。
+- Next：等待 PR review，并按 Issue #243 准备隔离发布/迁移/Rust parity 验收；QQ/model 不作为该存储合同 issue 的门槛，若需产品链路验收另行授权。
 
 ## 2026-12-01 — Mneme SQLite + Markdown 双存储实施启动
 

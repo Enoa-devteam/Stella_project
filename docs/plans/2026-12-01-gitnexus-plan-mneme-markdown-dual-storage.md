@@ -1,6 +1,6 @@
 # GitNexus 工程计划：Mneme SQLite + Markdown 双存储
 
-> 日期：2026-12-01；状态：IMPLEMENTATION CODE COMPLETE / PR #242 OPEN；提交 a539396 的 hosted CI 全绿，PR 等待 review；真实部署验收仍 NOT READY。
+> 日期：2026-12-01；状态：IMPLEMENTATION CODE COMPLETE / PR #242 OPEN；最新 head `962cbb7` 的 17 项 hosted checks 全绿，等待 review；未验证的发布包、隔离迁移/恢复与 Rust retrieval parity 已登记到 Issue [#243](https://github.com/Enoa-devteam/Stella_project/issues/243)，真实部署验收仍 NOT READY。
 > 计划初始基线：分支 `fix/issue-136-memory-write-path`，HEAD `bc17582`。实施 PR 基线：`origin/main`，HEAD `28c714c1`。
 > GitNexus：CLI 1.6.12；计划分析使用别名 `Stella_mdplan_20261201`，实施复核使用 `Stella_mneme_dualstore_exec_20261201`。
 > 本计划只建立工程范围和验收合同；没有改业务源码、访问实际 STELLA_HOME 或读写生产数据库。
@@ -162,3 +162,6 @@ WP00 冻结决定（2026-12-01）：v1 提供显式 CLI `export` / `sync` / `con
 本地门禁记录：定向 Python 回归 63 passed；包含 SQLite 行删除后的 Markdown identity mismatch 和 archive collision 保留用例。Rust `cargo test --manifest-path memory_rust/native/Cargo.toml --locked` 26 passed；Ruff、`scripts/check_docs.py`（131 files / 1460 local links / 577 migration anchors / 0 errors）、Rust fmt、message-flow `--check`、`git diff --check` 均通过。全量 Python 首次运行结果为 4,542 passed / 42 skipped / 2 failed：消息流 manifest 漂移已重生成并单独验证通过；另一个 `test_onebot_v11_real_group_event_routes_reply_to_same_bot_and_group` 受临时环境中 `arclet-alconna` / `nepattern` 类型不兼容影响。整套全量测试在 manifest 修复后未重跑，故全量 gate 仍 NOT READY。独立 wheel 检查确认构建和导出常量，不等同于 Windows payload/package 或 native RAG parity 验收。
 
 GitNexus pre-edit impacts 与计划 §3 保持约束；实现未改 `retrieve_memories` 或晋升门槛。新 helper `_sync_deleted_database_rows` 的 GitNexus impact 返回 UNKNOWN/target not found；源码搜索确认它仅在 `mneme/markdown_sync.py` 的 `_run` 中调用，已由 identity mismatch 与 archive collision 回归覆盖。GitNexus 1.6.12 最终 `detect-changes --scope all`：33 files / 70 symbols / 0 affected processes / LOW；`--scope compare --base-ref origin/main`：同为 33 / 70 / 0 / LOW。均未返回 partial/truncated。按仓库门禁额外运行的 `--scope compare --base-ref main` 返回 191 files / 589 symbols / 34 affected processes / CRITICAL；核对发现本 worktree 的 PR 基线 `origin/main` / HEAD 为 `28c714c1`，本地 `main` 停在 `53fcbb6`，该结果含此前已合并的 173 个文件、325256 行新增差异，因此按 PR 实际目标再比 `origin/main` 作为范围判断依据，仍保留本地 `main` 累积风险结果供审阅。PR #242 提交 a539396 上的 GitHub CI 与 Dashboard CI（17 项 checks）全通过，含三版全量 Python、所有 Rust crates、Windows native reliability、公开 memory benchmark、文档、flow 与安全门禁。PR 等待 review；真实 QQ/model、Windows release payload/干净 VM 和 Markdown write-after-Rust retrieval parity 仍需后续验收。
+
+
+跟进记录（2026-12-01）：为可执行地收敛剩余外部验收，提交 GitHub Issue [#243](https://github.com/Enoa-devteam/Stella_project/issues/243)，逐项要求干净 Windows VM 发布包核验、临时隔离 `STELLA_HOME` 的 v24→25 备份/恢复与同步操作演练，以及 Markdown 编辑后 Rust/native 检索与 scope 隔离验证。完成证据需回填 Issue；任何环境不可用项仍标为 NOT READY。该验收明确不读取生产用户目录或数据库。

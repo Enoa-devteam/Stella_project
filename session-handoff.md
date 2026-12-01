@@ -1,3 +1,11 @@
+## Current Handoff — Mneme SQLite + Markdown dual storage (2026-12-01)
+
+- Status：实现提交在 PR [#242](https://github.com/Enoa-devteam/Stella_project/pull/242)，开放并等待 review。未验证的发布/迁移/native parity 验收已提交为 [Issue #243](https://github.com/Enoa-devteam/Stella_project/issues/243)。最新 head `962cbb71b860b17b84debe8f1faa6fa6d437eaae` 的 GitHub CI 和 Dashboard CI 共 17 项 checks 全通过；不得自动合并。
+- Files：实现与完整验收证据见 [GitNexus 工程计划](docs/plans/2026-12-01-gitnexus-plan-mneme-markdown-dual-storage.md)；状态索引 `feature_list.json`、`progress.md`。
+- Verification：Issue #243 明确要求用 disposable/isolated `STELLA_HOME` 完成 v24→25 备份/迁移/恢复及 export/edit/sync/conflict/archive；Windows release payload 在干净 VM 启动并核对 schema 25/native API 4；Markdown 导入/编辑后走 Rust/native retrieval，检查 FTS/cache 与 scope isolation。现有本地定向测试和 Linux wheel 验证不替代这些验收。禁止使用生产用户目录/数据库。
+- Blockers：上述外部验收仍 NOT READY；PR review/merge 尚未完成。真实 QQ/model 不属于 #243 存储验收范围。
+- Next：跟进 PR #242 review；获得 Windows/隔离运行条件后按 #243 留存具体命令、环境与结果，未完成项保持 NOT READY。
+
 ## Current Handoff — Mneme SQLite + Markdown 双存储实施
 
 - Current Objective：WP01–WP07 本地实现已完成，PR [#242](https://github.com/Enoa-devteam/Stella_project/pull/242) 已开；提交 a539396 的 GitHub CI 与 Dashboard CI 全部通过，PR 等待 review。外部实际部署、QQ/model 与 Rust retrieval parity 验收仍未做。
