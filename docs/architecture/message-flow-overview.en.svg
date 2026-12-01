@@ -97,51 +97,51 @@
     <text x="981" y="451" class="node-sub">Cometa · Skills</text>
   </g>
 
-  <path class="wire-purple" d="M835 475 V520 H850 V560"/>
-  <path class="wire-purple" d="M1050 475 V520 H950 V560"/>
-  <path class="wire" d="M745 615 H710"/>
-  <path class="wire" d="M500 615 H450"/>
-  <path class="wire" d="M255 615 H215"/>
+  <path class="wire-purple" d="M835 475 V520 H850 V576"/>
+  <path class="wire-purple" d="M1050 475 V520 H950 V576"/>
+  <path class="wire" d="M745 631 H710"/>
+  <path class="wire" d="M500 631 H450"/>
+  <path class="wire" d="M255 631 H215"/>
 
   <g>
-    <rect class="node" x="745" y="560" width="230" height="110" rx="15"/>
-    <rect class="accent-violet" x="745" y="560" width="5" height="110" rx="2.5"/>
-    <text x="766" y="585" class="step">06 · PROMPT ASSEMBLY</text>
-    <text x="766" y="617" class="node-title">Prompt assembly</text>
-    <text x="766" y="643" class="node-sub">Persona · context · tool summary</text>
+    <rect class="node" x="745" y="576" width="230" height="110" rx="15"/>
+    <rect class="accent-violet" x="745" y="576" width="5" height="110" rx="2.5"/>
+    <text x="766" y="601" class="step">06 · PROMPT ASSEMBLY</text>
+    <text x="766" y="633" class="node-title">Prompt assembly</text>
+    <text x="766" y="659" class="node-sub">Persona · context · tool summary</text>
   </g>
   <g>
-    <rect class="node" x="500" y="560" width="210" height="110" rx="15"/>
-    <rect class="accent-blue" x="500" y="560" width="5" height="110" rx="2.5"/>
-    <text x="521" y="585" class="step">07 · GENERATION</text>
-    <text x="521" y="617" class="node-title">Chat model / LLM</text>
-    <text x="521" y="643" class="node-sub">Chat endpoint</text>
+    <rect class="node" x="500" y="576" width="210" height="110" rx="15"/>
+    <rect class="accent-blue" x="500" y="576" width="5" height="110" rx="2.5"/>
+    <text x="521" y="601" class="step">07 · GENERATION</text>
+    <text x="521" y="633" class="node-title">Chat model / LLM</text>
+    <text x="521" y="659" class="node-sub">Chat endpoint</text>
   </g>
   <g>
-    <rect class="node" x="255" y="560" width="195" height="110" rx="15"/>
-    <rect class="accent-blue" x="255" y="560" width="5" height="110" rx="2.5"/>
-    <text x="276" y="585" class="step">08 · POST-PROCESSING</text>
-    <text x="276" y="617" class="node-title">Reply processing</text>
-    <text x="276" y="643" class="node-sub">Parse · filter · split · log</text>
+    <rect class="node" x="255" y="576" width="195" height="110" rx="15"/>
+    <rect class="accent-blue" x="255" y="576" width="5" height="110" rx="2.5"/>
+    <text x="276" y="601" class="step">08 · POST-PROCESSING</text>
+    <text x="276" y="633" class="node-title">Reply processing</text>
+    <text x="276" y="659" class="node-sub">Parse · filter · split · log</text>
   </g>
   <g>
-    <rect class="node" x="55" y="560" width="160" height="110" rx="15"/>
-    <rect class="accent-green" x="55" y="560" width="5" height="110" rx="2.5"/>
-    <text x="76" y="585" class="step">09 · DELIVERY</text>
-    <text x="76" y="617" class="node-title">Reply delivery</text>
-    <text x="76" y="643" class="node-sub">Selected adapter</text>
+    <rect class="node" x="55" y="576" width="160" height="110" rx="15"/>
+    <rect class="accent-green" x="55" y="576" width="5" height="110" rx="2.5"/>
+    <text x="76" y="601" class="step">09 · DELIVERY</text>
+    <text x="76" y="633" class="node-title">Reply delivery</text>
+    <text x="76" y="659" class="node-sub">Selected adapter</text>
   </g>
 
   <!-- The asynchronous memory loop sits in the open left area of the chat lane. -->
-  <rect x="65" y="300" width="640" height="255" rx="20" fill="#f4fbf8" stroke="#cfe5dc" stroke-width="1.4"/>
+  <rect x="65" y="300" width="640" height="271" rx="20" fill="#f4fbf8" stroke="#cfe5dc" stroke-width="1.4"/>
   <path class="wire-green" stroke-dasharray="6 6" d="M595 275 V280 H45 V405 H80"/>
   <text x="60" y="294" class="node-sub">Capture when eligible</text>
   <text x="85" y="322" class="lane-title">ASYNC MEMORY FLOW</text>
   <text x="85" y="347" class="subtitle">Eligible messages are consolidated in the background · replies do not wait</text>
 
   <path class="wire-green" d="M360 405 H385"/>
-  <path class="wire-green" d="M535 449 V456 H220 V463"/>
-  <path class="wire-green" d="M360 507 H385"/>
+  <path class="wire-green" d="M535 449 V464 H220 V479"/>
+  <path class="wire-green" d="M360 523 H385"/>
 
   <g>
     <rect class="node" x="80" y="361" width="280" height="88" rx="12"/>
@@ -158,20 +158,20 @@
     <text x="406" y="439" class="node-sub">SQLite · preserves user and session context</text>
   </g>
   <g>
-    <rect class="node" x="80" y="463" width="280" height="88" rx="12"/>
-    <rect class="accent-green" x="80" y="463" width="5" height="88" rx="2.5"/>
-    <text x="101" y="483" class="step">03 · BACKGROUND CONSOLIDATION</text>
-    <text x="101" y="515" class="node-title">Validate memory candidates</text>
-    <text x="101" y="541" class="node-sub">Extract · verify · promote</text>
+    <rect class="node" x="80" y="479" width="280" height="88" rx="12"/>
+    <rect class="accent-green" x="80" y="479" width="5" height="88" rx="2.5"/>
+    <text x="101" y="499" class="step">03 · BACKGROUND CONSOLIDATION</text>
+    <text x="101" y="531" class="node-title">Validate memory candidates</text>
+    <text x="101" y="557" class="node-sub">Extract · verify · promote</text>
   </g>
   <g>
-    <rect class="node" x="385" y="463" width="300" height="88" rx="12"/>
-    <rect class="accent-green" x="385" y="463" width="5" height="88" rx="2.5"/>
-    <text x="406" y="483" class="step">04 · LONG-TERM MEMORY</text>
-    <text x="406" y="515" class="node-title">SQLite + RAG</text>
-    <text x="406" y="541" class="node-sub">Searchable in later chats</text>
+    <rect class="node" x="385" y="479" width="300" height="88" rx="12"/>
+    <rect class="accent-green" x="385" y="479" width="5" height="88" rx="2.5"/>
+    <text x="406" y="499" class="step">04 · LONG-TERM MEMORY</text>
+    <text x="406" y="531" class="node-title">SQLite + RAG</text>
+    <text x="406" y="557" class="node-sub">Searchable in later chats</text>
   </g>
 
   <!-- Stored memory feeds the retrieval branch on a later turn. -->
-  <path class="wire-green" d="M685 507 H710 V422.5 H730"/>
+  <path class="wire-green" d="M685 523 H710 V422.5 H730"/>
 </svg>

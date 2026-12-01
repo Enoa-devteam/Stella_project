@@ -97,51 +97,51 @@
     <text x="981" y="451" class="node-sub">Cometa · 技能</text>
   </g>
 
-  <path class="wire-purple" d="M835 475 V520 H850 V560"/>
-  <path class="wire-purple" d="M1050 475 V520 H950 V560"/>
-  <path class="wire" d="M745 615 H710"/>
-  <path class="wire" d="M500 615 H450"/>
-  <path class="wire" d="M255 615 H215"/>
+  <path class="wire-purple" d="M835 475 V520 H850 V576"/>
+  <path class="wire-purple" d="M1050 475 V520 H950 V576"/>
+  <path class="wire" d="M745 631 H710"/>
+  <path class="wire" d="M500 631 H450"/>
+  <path class="wire" d="M255 631 H215"/>
 
   <g>
-    <rect class="node" x="745" y="560" width="230" height="110" rx="15"/>
-    <rect class="accent-violet" x="745" y="560" width="5" height="110" rx="2.5"/>
-    <text x="766" y="585" class="step">06 · 提示词组装</text>
-    <text x="766" y="617" class="node-title">提示词组装</text>
-    <text x="766" y="643" class="node-sub">人格 · 上下文 · 工具摘要</text>
+    <rect class="node" x="745" y="576" width="230" height="110" rx="15"/>
+    <rect class="accent-violet" x="745" y="576" width="5" height="110" rx="2.5"/>
+    <text x="766" y="601" class="step">06 · 提示词组装</text>
+    <text x="766" y="633" class="node-title">提示词组装</text>
+    <text x="766" y="659" class="node-sub">人格 · 上下文 · 工具摘要</text>
   </g>
   <g>
-    <rect class="node" x="500" y="560" width="210" height="110" rx="15"/>
-    <rect class="accent-blue" x="500" y="560" width="5" height="110" rx="2.5"/>
-    <text x="521" y="585" class="step">07 · 模型生成</text>
-    <text x="521" y="617" class="node-title">聊天模型 / LLM</text>
-    <text x="521" y="643" class="node-sub">对话模型端点</text>
+    <rect class="node" x="500" y="576" width="210" height="110" rx="15"/>
+    <rect class="accent-blue" x="500" y="576" width="5" height="110" rx="2.5"/>
+    <text x="521" y="601" class="step">07 · 模型生成</text>
+    <text x="521" y="633" class="node-title">聊天模型 / LLM</text>
+    <text x="521" y="659" class="node-sub">对话模型端点</text>
   </g>
   <g>
-    <rect class="node" x="255" y="560" width="195" height="110" rx="15"/>
-    <rect class="accent-blue" x="255" y="560" width="5" height="110" rx="2.5"/>
-    <text x="276" y="585" class="step">08 · 回复后处理</text>
-    <text x="276" y="617" class="node-title">回复后处理</text>
-    <text x="276" y="643" class="node-sub">解析 · 过滤 · 拆分 · 记录</text>
+    <rect class="node" x="255" y="576" width="195" height="110" rx="15"/>
+    <rect class="accent-blue" x="255" y="576" width="5" height="110" rx="2.5"/>
+    <text x="276" y="601" class="step">08 · 回复后处理</text>
+    <text x="276" y="633" class="node-title">回复后处理</text>
+    <text x="276" y="659" class="node-sub">解析 · 过滤 · 拆分 · 记录</text>
   </g>
   <g>
-    <rect class="node" x="55" y="560" width="160" height="110" rx="15"/>
-    <rect class="accent-green" x="55" y="560" width="5" height="110" rx="2.5"/>
-    <text x="76" y="585" class="step">09 · 回复投递</text>
-    <text x="76" y="617" class="node-title">回复投递</text>
-    <text x="76" y="643" class="node-sub">选定适配器</text>
+    <rect class="node" x="55" y="576" width="160" height="110" rx="15"/>
+    <rect class="accent-green" x="55" y="576" width="5" height="110" rx="2.5"/>
+    <text x="76" y="601" class="step">09 · 回复投递</text>
+    <text x="76" y="633" class="node-title">回复投递</text>
+    <text x="76" y="659" class="node-sub">选定适配器</text>
   </g>
 
   <!-- The asynchronous memory loop sits in the open left area of the chat lane. -->
-  <rect x="65" y="300" width="640" height="255" rx="20" fill="#152c2a" stroke="#31574f" stroke-width="1.4"/>
+  <rect x="65" y="300" width="640" height="271" rx="20" fill="#152c2a" stroke="#31574f" stroke-width="1.4"/>
   <path class="wire-green" stroke-dasharray="6 6" d="M595 275 V280 H45 V405 H80"/>
   <text x="60" y="294" class="node-sub">满足条件后采集</text>
   <text x="85" y="322" class="lane-title">异步记忆流程</text>
   <text x="85" y="347" class="subtitle">合格消息在后台整合 · 回复不等待整理完成</text>
 
   <path class="wire-green" d="M360 405 H385"/>
-  <path class="wire-green" d="M535 449 V456 H220 V463"/>
-  <path class="wire-green" d="M360 507 H385"/>
+  <path class="wire-green" d="M535 449 V464 H220 V479"/>
+  <path class="wire-green" d="M360 523 H385"/>
 
   <g>
     <rect class="node" x="80" y="361" width="280" height="88" rx="12"/>
@@ -158,20 +158,20 @@
     <text x="406" y="439" class="node-sub">SQLite · 用户与会话来源可追溯</text>
   </g>
   <g>
-    <rect class="node" x="80" y="463" width="280" height="88" rx="12"/>
-    <rect class="accent-green" x="80" y="463" width="5" height="88" rx="2.5"/>
-    <text x="101" y="483" class="step">03 · 后台整合</text>
-    <text x="101" y="515" class="node-title">抽取并校验候选记忆</text>
-    <text x="101" y="541" class="node-sub">提取 · 核验 · 晋升</text>
+    <rect class="node" x="80" y="479" width="280" height="88" rx="12"/>
+    <rect class="accent-green" x="80" y="479" width="5" height="88" rx="2.5"/>
+    <text x="101" y="499" class="step">03 · 后台整合</text>
+    <text x="101" y="531" class="node-title">抽取并校验候选记忆</text>
+    <text x="101" y="557" class="node-sub">提取 · 核验 · 晋升</text>
   </g>
   <g>
-    <rect class="node" x="385" y="463" width="300" height="88" rx="12"/>
-    <rect class="accent-green" x="385" y="463" width="5" height="88" rx="2.5"/>
-    <text x="406" y="483" class="step">04 · 长期记忆</text>
-    <text x="406" y="515" class="node-title">SQLite + RAG</text>
-    <text x="406" y="541" class="node-sub">供后续对话检索</text>
+    <rect class="node" x="385" y="479" width="300" height="88" rx="12"/>
+    <rect class="accent-green" x="385" y="479" width="5" height="88" rx="2.5"/>
+    <text x="406" y="499" class="step">04 · 长期记忆</text>
+    <text x="406" y="531" class="node-title">SQLite + RAG</text>
+    <text x="406" y="557" class="node-sub">供后续对话检索</text>
   </g>
 
   <!-- Stored memory feeds the retrieval branch on a later turn. -->
-  <path class="wire-green" d="M685 507 H710 V422.5 H730"/>
+  <path class="wire-green" d="M685 523 H710 V422.5 H730"/>
 </svg>
