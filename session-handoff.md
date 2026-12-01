@@ -1,13 +1,13 @@
 ## Current Handoff — Mneme SQLite + Markdown 双存储实施
 
-- Current Objective：WP01–WP07 本地实现已完成，PR [#242](https://github.com/Enoa-devteam/Stella_project/pull/242) 已开；当前 hosted CI pending。整体验收因全量套件环境失败及外部 package/RAG parity 缺口保留 NOT READY。
+- Current Objective：WP01–WP07 本地实现已完成，PR [#242](https://github.com/Enoa-devteam/Stella_project/pull/242) 已开；提交 a539396 的 GitHub CI 与 Dashboard CI 全部通过，PR 等待 review。外部实际部署、QQ/model 与 Rust retrieval parity 验收仍未做。
 - Branch / Base：`codex/mneme-markdown-dual-storage`，基于 `origin/main` `28c714c1aacd571fa34273b016611832172b437a`；运行目录为 Codex 管理 worktree，不含原工作区的未提交修改。
 - Feature State：`MNEME-MARKDOWN-DUAL-STORE-IMPL` 为唯一 active feature；AOEDE benchmark 标为 `blocked`，因 B05 full72 需单独模型调用预算、ChMap 评分点需重设且 B08 需明确平台授权，原实现/数据/报告范围仍归其独占。
 - Files：`mneme/markdown_sync.py`、兼容入口 `memory/markdown_sync.py`、schema 25 migration/native 常量、专项测试、双语架构/配置/数据库/backend 文档、message-flow manifest、计划和状态文件。
 - GitNexus Evidence：CLI 1.6.12 索引当前基线；`retrieve_memories` CRITICAL、晋升和 migration helpers HIGH、部分 schema constants/native promote UNKNOWN；调用者与图限制见计划 §3。源码补证确认 `mneme/memory_manager.py:587` 动态调用 `backend.promote(request)`。
-- Verification：定向 pytest 63 passed；cargo test 26 passed；Ruff、docs、fmt、flow manifest、diff check 通过；maturin 1.15.0 release wheel 导出 API 4/schema 25。全量 pytest 首次 4542 passed / 42 skipped / 2 failed；flow 漂移已修复，剩余 OneBot adapter 用例因临时环境 Alconna/nepattern 类型不兼容失败；manifest 修复后未重跑全量套件。
+- Verification：定向 pytest 63 passed；cargo test 26 passed；Ruff、docs、fmt、flow manifest、diff check 通过；maturin 1.15.0 release wheel 导出 API 4/schema 25。提交 a539396 hosted CI：Python 3.10/3.11/3.12 全量测试及全部 17 项 CI/Dashboard checks 通过。独立临时 venv 的全量测试记录仍是 4542 passed / 42 skipped / 2 failed（flow 漂移已修复；剩余 OneBot adapter 导入受 arclet-alconna/nepattern 泛型版本不兼容影响）。
 - Blockers：Windows 发布 payload、干净 VM、真实 QQ/模型和 Markdown-write-after-Rust-retrieval parity 尚未验收。未读取真实 `STELLA_HOME` 或数据库。
-- Recommended Next Step：跟踪 PR #242 的 hosted CI；若有失败，按作业日志复核并修复。CI 完成后更新本 handoff / feature 状态；合并及发布、干净 VM、真实 QQ/model 与 Rust retrieval parity 仍需分别验收。
+- Recommended Next Step：等待 PR #242 review；不自动合并。合并及发布、干净 VM、真实 QQ/model 与 Markdown write-after-Rust retrieval parity 仍需分别验收。
 
 ## 2026-11-30 — Stella 授权规范化已完成
 
