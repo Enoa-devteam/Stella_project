@@ -133,45 +133,45 @@
   </g>
 
   <!-- The asynchronous memory loop sits in the open left area of the chat lane. -->
-  <rect x="65" y="340" width="640" height="205" rx="20" fill="#152c2a" stroke="#31574f" stroke-width="1.4"/>
-  <path class="wire-green" stroke-dasharray="6 6" d="M595 275 V315 H45 V422 H80"/>
-  <text x="60" y="305" class="node-sub">满足条件后采集</text>
-  <text x="85" y="360" class="lane-title">异步记忆流程</text>
-  <text x="85" y="384" class="subtitle">合格消息在后台整合 · 回复不等待整理完成</text>
+  <rect x="65" y="300" width="640" height="255" rx="20" fill="#152c2a" stroke="#31574f" stroke-width="1.4"/>
+  <path class="wire-green" stroke-dasharray="6 6" d="M595 275 V280 H45 V405 H80"/>
+  <text x="60" y="294" class="node-sub">满足条件后采集</text>
+  <text x="85" y="322" class="lane-title">异步记忆流程</text>
+  <text x="85" y="347" class="subtitle">合格消息在后台整合 · 回复不等待整理完成</text>
 
-  <path class="wire-green" d="M360 422 H385"/>
-  <path class="wire-green" d="M535 454 V466 H220 V478"/>
-  <path class="wire-green" d="M360 510 H385"/>
+  <path class="wire-green" d="M360 405 H385"/>
+  <path class="wire-green" d="M535 449 V456 H220 V463"/>
+  <path class="wire-green" d="M360 507 H385"/>
 
   <g>
-    <rect class="node" x="80" y="390" width="280" height="64" rx="12"/>
-    <rect class="accent-green" x="80" y="390" width="5" height="64" rx="2.5"/>
-    <text x="101" y="407" class="step">01 · 采集准入</text>
-    <text x="101" y="428" class="node-title">就绪后采集</text>
-    <text x="101" y="442" class="node-sub">符合条件的消息进入处理</text>
+    <rect class="node" x="80" y="361" width="280" height="88" rx="12"/>
+    <rect class="accent-green" x="80" y="361" width="5" height="88" rx="2.5"/>
+    <text x="101" y="381" class="step">01 · 采集准入</text>
+    <text x="101" y="413" class="node-title">就绪后采集</text>
+    <text x="101" y="439" class="node-sub">符合条件的消息进入处理</text>
   </g>
   <g>
-    <rect class="node" x="385" y="390" width="300" height="64" rx="12"/>
-    <rect class="accent-green" x="385" y="390" width="5" height="64" rx="2.5"/>
-    <text x="406" y="407" class="step">02 · 对话日志</text>
-    <text x="406" y="428" class="node-title">保留来源的对话记录</text>
-    <text x="406" y="442" class="node-sub">SQLite · 用户与会话来源可追溯</text>
+    <rect class="node" x="385" y="361" width="300" height="88" rx="12"/>
+    <rect class="accent-green" x="385" y="361" width="5" height="88" rx="2.5"/>
+    <text x="406" y="381" class="step">02 · 对话日志</text>
+    <text x="406" y="413" class="node-title">保留来源的对话记录</text>
+    <text x="406" y="439" class="node-sub">SQLite · 用户与会话来源可追溯</text>
   </g>
   <g>
-    <rect class="node" x="80" y="478" width="280" height="64" rx="12"/>
-    <rect class="accent-green" x="80" y="478" width="5" height="64" rx="2.5"/>
-    <text x="101" y="495" class="step">03 · 后台整合</text>
-    <text x="101" y="516" class="node-title">抽取并校验候选记忆</text>
-    <text x="101" y="530" class="node-sub">提取 · 核验 · 晋升</text>
+    <rect class="node" x="80" y="463" width="280" height="88" rx="12"/>
+    <rect class="accent-green" x="80" y="463" width="5" height="88" rx="2.5"/>
+    <text x="101" y="483" class="step">03 · 后台整合</text>
+    <text x="101" y="515" class="node-title">抽取并校验候选记忆</text>
+    <text x="101" y="541" class="node-sub">提取 · 核验 · 晋升</text>
   </g>
   <g>
-    <rect class="node" x="385" y="478" width="300" height="64" rx="12"/>
-    <rect class="accent-green" x="385" y="478" width="5" height="64" rx="2.5"/>
-    <text x="406" y="495" class="step">04 · 长期记忆</text>
-    <text x="406" y="516" class="node-title">SQLite + RAG</text>
-    <text x="406" y="530" class="node-sub">供后续对话检索</text>
+    <rect class="node" x="385" y="463" width="300" height="88" rx="12"/>
+    <rect class="accent-green" x="385" y="463" width="5" height="88" rx="2.5"/>
+    <text x="406" y="483" class="step">04 · 长期记忆</text>
+    <text x="406" y="515" class="node-title">SQLite + RAG</text>
+    <text x="406" y="541" class="node-sub">供后续对话检索</text>
   </g>
 
   <!-- Stored memory feeds the retrieval branch on a later turn. -->
-  <path class="wire-green" d="M685 510 H710 V422.5 H730"/>
+  <path class="wire-green" d="M685 507 H710 V422.5 H730"/>
 </svg>
