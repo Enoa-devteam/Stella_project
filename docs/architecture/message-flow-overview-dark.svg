@@ -16,7 +16,7 @@
       .title { font-size: 30px; font-weight: 750; letter-spacing: .2px; }
       .subtitle { font-size: 15px; fill: #b1bece; }
       .lane-title { font-size: 12px; font-weight: 750; letter-spacing: 1.1px; fill: #aebccd; }
-      .step { font-size: 11px; font-weight: 700; letter-spacing: .7px; fill: #a5b3c4; }
+      .step { font-size: 12px; font-weight: 700; letter-spacing: .5px; font-variant-numeric: tabular-nums; text-anchor: start; fill: #a5b3c4; }
       .node-title { font-size: 16px; font-weight: 700; }
       .node-sub { font-size: 12px; fill: #b1bece; }
       .wire { fill: none; stroke: #9aabc1; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
@@ -85,14 +85,14 @@
   <g>
     <rect class="node" x="730" y="370" width="210" height="105" rx="15"/>
     <rect class="accent-violet" x="730" y="370" width="5" height="105" rx="2.5"/>
-    <text x="751" y="395" class="step">并行处理</text>
+    <text x="751" y="395" class="step">05A · 并行处理</text>
     <text x="751" y="427" class="node-title">长期记忆检索</text>
     <text x="751" y="451" class="node-sub">SQLite / RAG</text>
   </g>
   <g>
     <rect class="node" x="960" y="370" width="180" height="105" rx="15"/>
     <rect class="accent-amber" x="960" y="370" width="5" height="105" rx="2.5"/>
-    <text x="981" y="395" class="step">按需启用</text>
+    <text x="981" y="395" class="step">05B · 按需启用</text>
     <text x="981" y="427" class="node-title">可选工具与技能</text>
     <text x="981" y="451" class="node-sub">Cometa · 技能</text>
   </g>

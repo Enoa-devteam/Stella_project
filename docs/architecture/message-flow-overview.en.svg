@@ -16,7 +16,7 @@
       .title { font-size: 30px; font-weight: 750; letter-spacing: .2px; }
       .subtitle { font-size: 15px; fill: #65758a; }
       .lane-title { font-size: 12px; font-weight: 750; letter-spacing: 1.1px; fill: #66788d; }
-      .step { font-size: 11px; font-weight: 700; letter-spacing: .7px; fill: #79899c; }
+      .step { font-size: 12px; font-weight: 700; letter-spacing: .5px; font-variant-numeric: tabular-nums; text-anchor: start; fill: #79899c; }
       .node-title { font-size: 16px; font-weight: 700; }
       .node-sub { font-size: 12px; fill: #65758a; }
       .wire { fill: none; stroke: #667b94; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
@@ -85,14 +85,14 @@
   <g>
     <rect class="node" x="730" y="370" width="210" height="105" rx="15"/>
     <rect class="accent-violet" x="730" y="370" width="5" height="105" rx="2.5"/>
-    <text x="751" y="395" class="step">PARALLEL BRANCH</text>
+    <text x="751" y="395" class="step">05A · PARALLEL BRANCH</text>
     <text x="751" y="427" class="node-title">Memory retrieval</text>
     <text x="751" y="451" class="node-sub">SQLite / RAG</text>
   </g>
   <g>
     <rect class="node" x="960" y="370" width="180" height="105" rx="15"/>
     <rect class="accent-amber" x="960" y="370" width="5" height="105" rx="2.5"/>
-    <text x="981" y="395" class="step">ON DEMAND</text>
+    <text x="981" y="395" class="step">05B · ON DEMAND</text>
     <text x="981" y="427" class="node-title">Optional tools</text>
     <text x="981" y="451" class="node-sub">Cometa · Skills</text>
   </g>
