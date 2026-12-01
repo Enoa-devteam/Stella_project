@@ -75,9 +75,9 @@ You decide where the models come from:
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.svg">
-    <img src="docs/architecture/message-flow-overview.svg" alt="Stella message processing, reply delivery, and asynchronous memory flow" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview.en-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.en.svg">
+    <img src="docs/architecture/message-flow-overview.en.svg" alt="Stella message processing and asynchronous memory flow" width="100%">
   </picture>
 </p>
 
