@@ -35,14 +35,6 @@ You decide where the models come from:
 
 > **OneBot V12 is an experimental feature.** V12 support is available by default and is meant for platforms other than QQ, but it has not yet been verified end to end against a real protocol implementation ([#186](https://github.com/Enoa-devteam/stella_project/issues/186)), and it covers less than V11. Use OneBot V11 for QQ and in production. See [Platform adapters · OneBot V12](docs/guides/platforms.en.md#onebot-v12).
 
-## 🗺️ Message Flow
-
-<p align="center">
-  <img src="docs/architecture/message-flow-overview.svg" alt="Stella message processing, reply delivery, and asynchronous memory flow" width="100%">
-</p>
-
-See [the full message lifecycle](docs/architecture/message-lifecycle.en.md) for implementation details.
-
 ## ✨ Features
 
 ### 🪶 Runs in a small window
@@ -78,6 +70,18 @@ See [the full message lifecycle](docs/architecture/message-lifecycle.en.md) for 
 - **🧩 AstrBot plugin compatibility** -- Drop existing AstrBot plugins into `data/plugins/` and they run without source changes. Plugin cards are rendered by local Chromium. → [Installing plugins](docs/guides/plugins.en.md)
 - **🤖 Skills and external Agents** -- Supports Anthropic-style Skills whose scripts run in a controlled sandbox, and can delegate long tasks such as coding and research to OpenAI Codex (Cometa). → [Skills](docs/guides/skills.en.md) · [Cometa](docs/guides/cometa.en.md)
 - **🧪 Extensible and verifiable** -- Pipeline pre/post Hooks and automatic loading from the extensions directory. Unit, integration, and vendor-neutral contract tests cover memory promotion, cross-user isolation, and routing fallback, with probe regressions against real models. → [Development guide](docs/development/README.en.md)
+
+## 🗺️ Message Flow
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.svg">
+    <img src="docs/architecture/message-flow-overview.svg" alt="Stella message processing, reply delivery, and asynchronous memory flow" width="100%">
+  </picture>
+</p>
+
+See [the full message lifecycle](docs/architecture/message-lifecycle.en.md) for implementation details.
 
 ## 🚀 Installation
 

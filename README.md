@@ -35,14 +35,6 @@ Stella 原生为消费级硬件上可部署的大语言模型设计。其仅需 
 
 > **OneBot V12 为实验性功能。** V12 接入已默认可用，用于连接 QQ 以外的平台，但尚未在真实协议端上完成收发验证（[#186](https://github.com/Enoa-devteam/stella_project/issues/186)），功能范围也小于 V11。QQ 与生产环境请使用 OneBot V11。详见 [平台适配器 · OneBot V12](docs/guides/platforms.md#onebot-v12)。
 
-## 🗺️ 消息处理流程
-
-<p align="center">
-  <img src="docs/architecture/message-flow-overview.svg" alt="Stella 消息处理、回复投递与异步记忆流程图" width="100%">
-</p>
-
-完整处理细节见[一次消息的处理流程](docs/architecture/message-lifecycle.md)。
-
 ## ✨ 特性
 
 ### 🪶 小窗口也能跑
@@ -78,6 +70,18 @@ Stella 原生为消费级硬件上可部署的大语言模型设计。其仅需 
 - **🧩 兼容 AstrBot 插件** —— 现成的 AstrBot 插件放进 `data/plugins/` 即可运行，无需修改源码；插件卡片由本地 Chromium 渲染。→ [插件安装](docs/guides/plugins.md)
 - **🤖 Skills 与外部 Agent** —— 支持 Anthropic 风格的 Skills，脚本在受控沙盒中执行；编码、调研等长任务可委派给 OpenAI Codex（Cometa）。→ [Skills](docs/guides/skills.md) · [Cometa](docs/guides/cometa.md)
 - **🧪 可扩展、可验证** —— Pipeline 前后置 Hook 与扩展目录自动加载；单元、集成与厂商中立契约测试覆盖记忆晋升、跨用户隔离与路由降级，另有针对真实模型的探针回归。→ [开发指南](docs/development/README.md)
+
+## 🗺️ 消息处理流程
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.svg">
+    <img src="docs/architecture/message-flow-overview.svg" alt="Stella 消息处理、回复投递与异步记忆流程图" width="100%">
+  </picture>
+</p>
+
+完整处理细节见[一次消息的处理流程](docs/architecture/message-lifecycle.md)。
 
 ## 🚀 安装
 

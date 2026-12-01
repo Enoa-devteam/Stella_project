@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1020" viewBox="0 0 1200 1020" role="img" aria-labelledby="title description">
+  <title id="title">Stella message flow and memory loop</title>
+  <desc id="description">Messages from QQ and WebChat are normalized and routed through the shared chat pipeline. Short-term context and capability routing prepare memory retrieval and optional tools in parallel, then a chat model generates and delivers a reply. A separate asynchronous path captures eligible messages, consolidates them into long-term memory, and makes them available to later retrieval.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9aabc1"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b29cf2"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="10" markerY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#60c4a5"/>
+    </marker>
+    <style>
+      text { font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif; fill: #e7edf5; }
+      .title { font-size: 30px; font-weight: 750; letter-spacing: .2px; }
+      .subtitle { font-size: 15px; fill: #b1bece; }
+      .lane-title { font-size: 12px; font-weight: 750; letter-spacing: 1.1px; fill: #aebccd; }
+      .step { font-size: 11px; font-weight: 700; letter-spacing: .7px; fill: #a5b3c4; }
+      .node-title { font-size: 16px; font-weight: 700; }
+      .node-sub { font-size: 12px; fill: #b1bece; }
+      .wire { fill: none; stroke: #9aabc1; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+      .wire-purple { fill: none; stroke: #b29cf2; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow-purple); }
+      .wire-green { fill: none; stroke: #60c4a5; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow-green); }
+      .node { fill: #263242; stroke: #46566c; stroke-width: 1.4; }
+      .accent-blue { fill: #73acf5; }
+      .accent-violet { fill: #b29cf2; }
+      .accent-green { fill: #60c4a5; }
+      .accent-amber { fill: #e6ad59; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="1020" rx="24" fill="#131c29"/>
+  <text x="48" y="57" class="title">消息处理与记忆回路</text>
+  <text x="50" y="84" class="subtitle">MESSAGE PIPELINE · 从接入、能力路由到回复投递与异步记忆沉淀</text>
+
+  <rect x="30" y="112" width="1140" height="606" rx="22" fill="#1d2938" stroke="#3a4a5e" stroke-width="1.4"/>
+  <text x="58" y="145" class="lane-title">一次对话 · CHAT REPLY PATH</text>
+
+  <!-- Main message path -->
+  <path class="wire" d="M235 220 H280"/>
+  <path class="wire" d="M460 220 H505"/>
+  <path class="wire" d="M685 220 H730"/>
+  <path class="wire" d="M910 220 H955"/>
+
+  <g>
+    <rect class="node" x="55" y="165" width="180" height="110" rx="15"/>
+    <rect class="accent-blue" x="55" y="165" width="5" height="110" rx="2.5"/>
+    <text x="76" y="190" class="step">01 · CHANNELS</text>
+    <text x="76" y="222" class="node-title">消息接入 / Ingress</text>
+    <text x="76" y="248" class="node-sub">QQ · OneBot · WebChat</text>
+  </g>
+  <g>
+    <rect class="node" x="280" y="165" width="180" height="110" rx="15"/>
+    <rect class="accent-blue" x="280" y="165" width="5" height="110" rx="2.5"/>
+    <text x="301" y="190" class="step">02 · IDENTITY</text>
+    <text x="301" y="222" class="node-title">消息归一化</text>
+    <text x="301" y="248" class="node-sub">Normalize · user · session</text>
+  </g>
+  <g>
+    <rect class="node" x="505" y="165" width="180" height="110" rx="15"/>
+    <rect class="accent-blue" x="505" y="165" width="5" height="110" rx="2.5"/>
+    <text x="526" y="190" class="step">03 · DISPATCH</text>
+    <text x="526" y="222" class="node-title">触发与分流</text>
+    <text x="526" y="248" class="node-sub">Matcher · ChatContext</text>
+  </g>
+  <g>
+    <rect class="node" x="730" y="165" width="180" height="110" rx="15"/>
+    <rect class="accent-violet" x="730" y="165" width="5" height="110" rx="2.5"/>
+    <text x="751" y="190" class="step">04 · CONTEXT</text>
+    <text x="751" y="222" class="node-title">短期上下文</text>
+    <text x="751" y="248" class="node-sub">话题 · 会话摘要 · 最近消息</text>
+  </g>
+  <g>
+    <rect class="node" x="955" y="165" width="190" height="110" rx="15"/>
+    <rect class="accent-violet" x="955" y="165" width="5" height="110" rx="2.5"/>
+    <text x="976" y="190" class="step">05 · CAPABILITIES</text>
+    <text x="976" y="222" class="node-title">能力路由 / Router</text>
+    <text x="976" y="248" class="node-sub">rules → vectors → LLM</text>
+  </g>
+
+  <!-- Capability routing activates memory and optional tools in parallel -->
+  <path class="wire-purple" d="M1050 275 V320 H815 V370"/>
+  <path class="wire-purple" d="M1050 320 V370"/>
+  <g>
+    <rect class="node" x="710" y="370" width="210" height="105" rx="15"/>
+    <rect class="accent-violet" x="710" y="370" width="5" height="105" rx="2.5"/>
+    <text x="731" y="395" class="step">PARALLEL BRANCH</text>
+    <text x="731" y="427" class="node-title">长期记忆检索</text>
+    <text x="731" y="451" class="node-sub">Memory retrieval · SQLite / RAG</text>
+  </g>
+  <g>
+    <rect class="node" x="960" y="370" width="180" height="105" rx="15"/>
+    <rect class="accent-amber" x="960" y="370" width="5" height="105" rx="2.5"/>
+    <text x="981" y="395" class="step">ON DEMAND</text>
+    <text x="981" y="427" class="node-title">可选工具与技能</text>
+    <text x="981" y="451" class="node-sub">Optional · Comes · skills</text>
+  </g>
+
+  <path class="wire-purple" d="M815 475 V520 H850 V560"/>
+  <path class="wire-purple" d="M1050 475 V520 H950 V560"/>
+  <path class="wire" d="M745 615 H710"/>
+  <path class="wire" d="M500 615 H450"/>
+  <path class="wire" d="M255 615 H215"/>
+
+  <g>
+    <rect class="node" x="745" y="560" width="230" height="110" rx="15"/>
+    <rect class="accent-violet" x="745" y="560" width="5" height="110" rx="2.5"/>
+    <text x="766" y="585" class="step">06 · PROMPT</text>
+    <text x="766" y="617" class="node-title">Prompt 组装</text>
+    <text x="766" y="643" class="node-sub">人格 · 上下文 · 工具摘要</text>
+  </g>
+  <g>
+    <rect class="node" x="500" y="560" width="210" height="110" rx="15"/>
+    <rect class="accent-blue" x="500" y="560" width="5" height="110" rx="2.5"/>
+    <text x="521" y="585" class="step">07 · GENERATION</text>
+    <text x="521" y="617" class="node-title">聊天模型 / LLM</text>
+    <text x="521" y="643" class="node-sub">CHAT role endpoint</text>
+  </g>
+  <g>
+    <rect class="node" x="255" y="560" width="195" height="110" rx="15"/>
+    <rect class="accent-blue" x="255" y="560" width="5" height="110" rx="2.5"/>
+    <text x="276" y="585" class="step">08 · POST-PROCESS</text>
+    <text x="276" y="617" class="node-title">回复后处理</text>
+    <text x="276" y="643" class="node-sub">parse · filter · split · log</text>
+  </g>
+  <g>
+    <rect class="node" x="55" y="560" width="160" height="110" rx="15"/>
+    <rect class="accent-green" x="55" y="560" width="5" height="110" rx="2.5"/>
+    <text x="76" y="585" class="step">09 · DELIVERY</text>
+    <text x="76" y="617" class="node-title">回复投递</text>
+    <text x="76" y="643" class="node-sub">selected adapter</text>
+  </g>
+
+  <!-- Eligible messages are captured separately; this does not block replies. -->
+
+  <rect x="30" y="755" width="1140" height="232" rx="22" fill="#152c2a" stroke="#31574f" stroke-width="1.4"/>
+  <path class="wire-green" stroke-dasharray="6 6" d="M595 275 V320 H45 V895 H65"/>
+  <text x="58" y="790" class="lane-title">异步记忆链路 · ASYNCHRONOUS MEMORY LOOP</text>
+  <text x="58" y="814" class="subtitle">Eligible messages are consolidated in the background · 合格消息异步整合，不阻塞回复</text>
+
+  <path class="wire-green" d="M265 895 H310"/>
+  <path class="wire-green" d="M520 895 H565"/>
+  <path class="wire-green" d="M805 895 H860"/>
+
+  <g>
+    <rect class="node" x="65" y="842" width="200" height="106" rx="15"/>
+    <rect class="accent-green" x="65" y="842" width="5" height="106" rx="2.5"/>
+    <text x="86" y="867" class="step">CAPTURE GATE</text>
+    <text x="86" y="899" class="node-title">采集就绪门</text>
+    <text x="86" y="925" class="node-sub">capture only when ready</text>
+  </g>
+  <g>
+    <rect class="node" x="310" y="842" width="210" height="106" rx="15"/>
+    <rect class="accent-green" x="310" y="842" width="5" height="106" rx="2.5"/>
+    <text x="331" y="867" class="step">CONVERSATION LOG</text>
+    <text x="331" y="899" class="node-title">对话记录 · SQLite</text>
+    <text x="331" y="925" class="node-sub">source-aware messages</text>
+  </g>
+  <g>
+    <rect class="node" x="565" y="842" width="240" height="106" rx="15"/>
+    <rect class="accent-green" x="565" y="842" width="5" height="106" rx="2.5"/>
+    <text x="586" y="867" class="step">BACKGROUND</text>
+    <text x="586" y="899" class="node-title">异步整合与候选校验</text>
+    <text x="586" y="925" class="node-sub">consolidate · extract · verify · promote</text>
+  </g>
+  <g>
+    <rect class="node" x="860" y="842" width="275" height="106" rx="15"/>
+    <rect class="accent-green" x="860" y="842" width="5" height="106" rx="2.5"/>
+    <text x="881" y="867" class="step">LONG-TERM MEMORY</text>
+    <text x="881" y="899" class="node-title">长期记忆 · SQLite + RAG</text>
+    <text x="881" y="925" class="node-sub">retrieved in a later chat turn</text>
+  </g>
+
+  <!-- Stored memory feeds the retrieval branch on a later turn. -->
+  <path class="wire-green" d="M997 842 V735 H940 V422 H920"/>
+  <text x="965" y="500" class="node-sub">later retrieval / 后续检索</text>
+  <text x="58" y="345" class="node-sub">if ready · 就绪后采集</text>
+</svg>
