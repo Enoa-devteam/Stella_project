@@ -10,12 +10,9 @@
 
 [![CI](https://github.com/Enoa-devteam/stella_project/actions/workflows/ci.yml/badge.svg)](https://github.com/Enoa-devteam/stella_project/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Enoa-devteam/stella_project)](https://github.com/Enoa-devteam/stella_project/releases)
-[![Code license: AGPL v3](https://img.shields.io/badge/Code-AGPL%20v3-blue.svg)](LICENSE)
-[![Artwork license: CC BY-NC-SA 4.0](https://img.shields.io/badge/Artwork-CC%20BY--NC--SA%204.0-orange.svg)](assets/LICENSE.assets.txt)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Rust](https://img.shields.io/badge/Rust-1.89%2B-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![NoneBot2](https://img.shields.io/badge/NoneBot-2-ea5252)](https://nonebot.dev/)
 [![OneBot](https://img.shields.io/badge/OneBot-V11%20%2F%20V12-black)](https://onebot.dev/)
-[![Rust](https://img.shields.io/badge/Rust-1.89%2B-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](docs/guides/deployment-docker.en.md)
 
 [中文](README.md) | English
@@ -70,6 +67,18 @@ You decide where the models come from:
 - **🧩 AstrBot plugin compatibility** -- Drop existing AstrBot plugins into `data/plugins/` and they run without source changes. Plugin cards are rendered by local Chromium. → [Installing plugins](docs/guides/plugins.en.md)
 - **🤖 Skills and external Agents** -- Supports Anthropic-style Skills whose scripts run in a controlled sandbox, and can delegate long tasks such as coding and research to OpenAI Codex (Cometa). → [Skills](docs/guides/skills.en.md) · [Cometa](docs/guides/cometa.en.md)
 - **🧪 Extensible and verifiable** -- Pipeline pre/post Hooks and automatic loading from the extensions directory. Unit, integration, and vendor-neutral contract tests cover memory promotion, cross-user isolation, and routing fallback, with probe regressions against real models. → [Development guide](docs/development/README.en.md)
+
+## 🗺️ Message Flow
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview.en-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.en.svg">
+    <img src="docs/architecture/message-flow-overview.en.svg" alt="Stella message processing and asynchronous memory flow" width="100%">
+  </picture>
+</p>
+
+See [the full message lifecycle](docs/architecture/message-lifecycle.en.md) for implementation details.
 
 ## 🚀 Installation
 
@@ -140,7 +149,7 @@ Use the [documentation index](docs/README.en.md) for guides, architecture, refer
 ## 📄 License
 
 - **Code** is licensed under the [GNU Affero General Public License v3.0](LICENSE). Stella code without a separate version declaration is available under version 3 or any later version. Copyright © 2026 Stella Project Contributors.
-- **Original artwork** is licensed under [CC BY-NC-SA 4.0 (Attribution–NonCommercial–ShareAlike)](assets/CC-BY-NC-SA-4.0.txt). See the [artwork license notice](assets/LICENSE.assets.txt) for covered files and attribution.
+- **Original artwork** is licensed under [CC BY-NC-SA 4.0 (Attribution–NonCommercial–ShareAlike)](LICENSE-CC-BY-NC-SA-4.0.txt). See the [artwork license notice](assets/LICENSE.assets.txt) for covered files and attribution.
 
 ## 💛 Acknowledgements
 

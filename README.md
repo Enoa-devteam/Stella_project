@@ -10,12 +10,9 @@
 
 [![CI](https://github.com/Enoa-devteam/Stella_project/actions/workflows/ci.yml/badge.svg)](https://github.com/Enoa-devteam/Stella_project/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Enoa-devteam/Stella_project)](https://github.com/Enoa-devteam/Stella_project/releases)
-[![Code license: AGPL v3](https://img.shields.io/badge/Code-AGPL%20v3-blue.svg)](LICENSE)
-[![Artwork license: CC BY-NC-SA 4.0](https://img.shields.io/badge/Artwork-CC%20BY--NC--SA%204.0-orange.svg)](assets/LICENSE.assets.txt)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![Rust](https://img.shields.io/badge/Rust-1.89%2B-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![NoneBot2](https://img.shields.io/badge/NoneBot-2-ea5252)](https://nonebot.dev/)
 [![OneBot](https://img.shields.io/badge/OneBot-V11%20%2F%20V12-black)](https://onebot.dev/)
-[![Rust](https://img.shields.io/badge/Rust-1.89%2B-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](docs/guides/deployment-docker.md)
 
 中文 | [English](README.en.md)
@@ -70,6 +67,18 @@ Stella 原生为消费级硬件上可部署的大语言模型设计。其仅需 
 - **🧩 兼容 AstrBot 插件** —— 现成的 AstrBot 插件放进 `data/plugins/` 即可运行，无需修改源码；插件卡片由本地 Chromium 渲染。→ [插件安装](docs/guides/plugins.md)
 - **🤖 Skills 与外部 Agent** —— 支持 Anthropic 风格的 Skills，脚本在受控沙盒中执行；编码、调研等长任务可委派给 OpenAI Codex（Cometa）。→ [Skills](docs/guides/skills.md) · [Cometa](docs/guides/cometa.md)
 - **🧪 可扩展、可验证** —— Pipeline 前后置 Hook 与扩展目录自动加载；单元、集成与厂商中立契约测试覆盖记忆晋升、跨用户隔离与路由降级，另有针对真实模型的探针回归。→ [开发指南](docs/development/README.md)
+
+## 🗺️ 消息处理流程
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.svg">
+    <img src="docs/architecture/message-flow-overview.svg" alt="Stella 消息处理、回复投递与异步记忆流程图" width="100%">
+  </picture>
+</p>
+
+完整处理细节见[一次消息的处理流程](docs/architecture/message-lifecycle.md)。
 
 ## 🚀 安装
 
@@ -140,7 +149,7 @@ python -m deploy start   # 启动 Corona 控制面与受管 Bot 进程
 ## 📄 License
 
 - **代码**采用 [GNU Affero General Public License v3.0](LICENSE)。未另有版本声明的 Stella 代码适用第 3 版或任何后续版本。版权 © 2026 Stella Project Contributors。
-- **原创美术资源**采用 [CC BY-NC-SA 4.0（署名—非商业性使用—相同方式共享）](assets/CC-BY-NC-SA-4.0.txt)。适用文件和作者署名见[美术资源授权清单](assets/LICENSE.assets.txt)。
+- **原创美术资源**采用 [CC BY-NC-SA 4.0（署名—非商业性使用—相同方式共享）](LICENSE-CC-BY-NC-SA-4.0.txt)。适用文件和作者署名见[美术资源授权清单](assets/LICENSE.assets.txt)。
 
 ## 💛 致谢
 
