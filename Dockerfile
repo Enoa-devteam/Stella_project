@@ -27,7 +27,7 @@ COPY webui/services/nonebot_adapter_catalog.json /webui/services/nonebot_adapter
 COPY assets/pic/Stella_logo_loading.svg /assets/pic/Stella_logo_loading.svg
 RUN pnpm build
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 LABEL org.opencontainers.image.title="Stella" \
     org.opencontainers.image.description="Stella - 群聊 AI 伙伴（NoneBot2 + OneBot v11）" \
