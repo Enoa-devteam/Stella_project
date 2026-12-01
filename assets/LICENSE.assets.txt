@@ -8,8 +8,8 @@ Attribution-NonCommercial-ShareAlike 4.0 International license
 License URL
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-The official license text is included in CC-BY-NC-SA-4.0.txt alongside
-this notice. You may share and adapt the artwork for noncommercial
+The official license text is in the repository root as
+LICENSE-CC-BY-NC-SA-4.0.txt. You may share and adapt the artwork for noncommercial
 purposes under the license. When sharing, give appropriate credit, link
 to the license, and indicate changes. Share adaptations under the same
 license or a license Creative Commons has designated as compatible.
