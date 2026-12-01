@@ -1063,7 +1063,7 @@ def test_v20_to_v21_preserves_legacy_ids_and_adds_transport_identity(tmp_path):
     preview = schema.migrate_to_latest(path, ctx=ctx, dry_run=True)
     assert preview.ok
     assert preview.from_version == 20
-    assert preview.to_version == 24
+    assert preview.to_version == 25
     conn = sqlite3.connect(path)
     assert conn.execute("SELECT version FROM schema_meta WHERE k='version'").fetchone() == (20,)
     assert "platform_message_id" not in {
@@ -1073,11 +1073,11 @@ def test_v20_to_v21_preserves_legacy_ids_and_adds_transport_identity(tmp_path):
 
     report = schema.migrate_to_latest(path, ctx=ctx)
     assert report.ok, report.to_markdown()
-    assert [step.version for step in report.steps] == [21, 22, 23]  # v24 = additive table creation, no step row
+    assert [step.version for step in report.steps] == [21, 22, 23, 25]  # v24 = additive table creation
 
     conn = sqlite3.connect(path)
     try:
-        assert conn.execute("SELECT version FROM schema_meta WHERE k='version'").fetchone() == (24,)
+        assert conn.execute("SELECT version FROM schema_meta WHERE k='version'").fetchone() == (25,)
         rows = conn.execute(
             "SELECT id, msg_id, platform_message_id, subject_key "
             "FROM group_messages ORDER BY id"
@@ -1164,7 +1164,7 @@ def test_v21_to_v22_preserves_legacy_grants_and_scopes_new_identity(tmp_path, mo
     ctx = _isolated_migration_context()
     report = schema.migrate_to_latest(path, ctx=ctx)
     assert report.ok, report.to_markdown()
-    assert report.to_version == 24
+    assert report.to_version == 25
 
     conn = sqlite3.connect(path)
     try:
@@ -1196,3 +1196,86 @@ def test_v21_to_v22_preserves_legacy_grants_and_scopes_new_identity(tmp_path, mo
     assert second.ok, second.to_markdown()
     assert second.steps == []
     assert second.additive_changes == 0
+
+
+def test_v24_to_v25_adds_content_free_markdown_ledger_and_outbox_triggers(tmp_path):
+    """v25 adds sync metadata without moving memory content or exposing scope IDs."""
+    path = tmp_path / "v24-memory.db"
+    conn = sqlite3.connect(path)
+    try:
+        conn.execute(schema.MEMORIES_TABLE_DDL)
+        conn.execute(
+            "INSERT INTO memories "
+            "(id, group_shared_space, user_id, type, content, content_raw, status, "
+            "owner_type, owner_key, audience, source_conversation_key, fact_key) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                "memory-25",
+                "space-alpha",
+                "user-private",
+                "FACT",
+                "原始记忆正文",
+                "原始来源不得被同步",
+                "active",
+                "SPACE",
+                "space:space-alpha",
+                "CURRENT_SPACE",
+                "conversation-private",
+                "fact-private",
+            ),
+        )
+        conn.execute(
+            "CREATE TABLE schema_meta (k TEXT PRIMARY KEY, version INTEGER, "
+            "updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)"
+        )
+        conn.execute("INSERT INTO schema_meta (k, version) VALUES ('version', 24)")
+        conn.commit()
+    finally:
+        conn.close()
+    ctx = migrations.MigrationContext(
+        resolver=lambda group_id: f"space_{group_id}",
+        known_spaces=frozenset({"space-alpha"}),
+    )
+
+    report = schema.migrate_to_latest(path, ctx=ctx)
+
+    assert report.ok, report.to_markdown()
+    assert report.from_version == 24
+    assert report.to_version == 25
+    assert [step.version for step in report.steps] == [25]
+    conn = sqlite3.connect(path)
+    try:
+        assert conn.execute("SELECT version FROM schema_meta WHERE k='version'").fetchone() == (25,)
+        assert conn.execute(
+            "SELECT content, content_raw, owner_key FROM memories WHERE id='memory-25'"
+        ).fetchone() == ("原始记忆正文", "原始来源不得被同步", "space:space-alpha")
+        assert conn.execute(
+            "SELECT memory_id, operation, sequence FROM memory_markdown_outbox"
+        ).fetchall() == [("memory-25", "upsert", 1)]
+        for table in (
+            "memory_markdown_sync_state",
+            "memory_markdown_outbox",
+            "memory_markdown_revision_log",
+        ):
+            columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+            assert not columns.intersection(
+                {"content", "content_raw", "user_id", "group_shared_space", "owner_key"}
+            )
+        conn.execute("UPDATE memories SET last_accessed_at='2026-12-01' WHERE id='memory-25'")
+        assert conn.execute(
+            "SELECT sequence FROM memory_markdown_outbox WHERE memory_id='memory-25'"
+        ).fetchone() == (1,)
+        conn.execute("UPDATE memories SET content='修订后的正文' WHERE id='memory-25'")
+        assert conn.execute(
+            "SELECT operation, sequence FROM memory_markdown_outbox WHERE memory_id='memory-25'"
+        ).fetchone() == ("upsert", 2)
+        conn.execute("UPDATE memories SET status='archived' WHERE id='memory-25'")
+        assert conn.execute(
+            "SELECT operation, sequence FROM memory_markdown_outbox WHERE memory_id='memory-25'"
+        ).fetchone() == ("archive", 3)
+        conn.execute("DELETE FROM memories WHERE id='memory-25'")
+        assert conn.execute(
+            "SELECT operation, sequence FROM memory_markdown_outbox WHERE memory_id='memory-25'"
+        ).fetchone() == ("delete", 4)
+    finally:
+        conn.close()

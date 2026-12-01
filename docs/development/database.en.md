@@ -18,6 +18,13 @@ python -m memory.schema --backup     # Back up only
 
 **Migration principle: add first, preserve every row.** Ordinary upgrades add fields and indexes. When a unique or primary-key constraint must change, use a versioned transaction to create a replacement table, copy every row, and swap tables. Every `ALTER` is preceded by a `PRAGMA table_info` check and is idempotent and rerunnable. Before the first migration, an automatic backup is created as `stella_memory_backup.db`.
 
+Schema 25 adds Markdown mirror state, an outbox, a revision log, a per-database lease,
+and triggers for `memories` changes; it does not move existing memory bodies.
+Bodies are written under `STELLA_HOME/memory/notes/` only by an explicit
+`python -m mneme.markdown_sync export|sync --apply` command. Sync is disabled by
+default and commands preview by default. See [Memory System](../architecture/memory-system.en.md)
+for behavior, conflicts, archiving, and data boundaries.
+
 ### Correct Way to Add a Column
 
 1. Increment `SCHEMA_VERSION` in `mneme/schema.py` by 1

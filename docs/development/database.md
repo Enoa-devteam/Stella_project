@@ -19,6 +19,8 @@ python -m memory.schema --backup     # 仅备份
 
 **迁移原则：新增优先，数据保留。** 普通升级只加字段与索引；确需改唯一约束或主键时，在版本化事务中建新表、复制全部行、再换表。所有 `ALTER` 都经过 `PRAGMA table_info` 探测，幂等可重跑。首次迁移前自动备份为 `stella_memory_backup.db`。
 
+schema 25 增加 Markdown 镜像的同步状态、outbox、revision log 与单库租约，以及 `memories` 变更触发器；不搬移既有记忆正文。正文只在显式 `python -m mneme.markdown_sync export|sync --apply` 时写入 `STELLA_HOME/memory/notes/`，同步默认关闭且命令默认预览。行为、冲突、归档和数据边界见[记忆系统](../architecture/memory-system.md)。
+
 ### 加字段的正确做法
 
 1. `mneme/schema.py` 的 `SCHEMA_VERSION` +1

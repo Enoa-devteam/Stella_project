@@ -18,6 +18,13 @@ code boundaries, not a second body.
   implementation.
 - CLIs work both ways: `python -m memory.schema` forwards to
   `python -m mneme.schema` with identical exit codes and output.
+- The Markdown memory mirror is managed by `mneme.markdown_sync`, with the
+  compatibility entry point `python -m memory.markdown_sync`. SQLite remains
+  authoritative for RAG, ownership, evidence, and lifecycle. Markdown mirrors
+  active memory bodies only; the schema 25 hash/revision/outbox ledger supports
+  explicit export, body sync, conflict preservation, and archive. It is disabled
+  by default and defaults to preview. See [Memory System](memory-system.en.md)
+  for configuration and commands.
 - The proactive participation subsystem is [Aoede](aoede.en.md); Mneme does
   not import Aoede — both depend only on `stella_contracts/aoede.py`
   ports. `mneme/verification.py` and the verification attempt/tombstone

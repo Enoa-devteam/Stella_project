@@ -59,8 +59,8 @@ from nonebot import logger
 
 from config import DB_PATH
 
-# 当前 Schema 版本（v23：transport message events/parts/relations，见 migrate_v23）。
-SCHEMA_VERSION = 24
+# 当前 Schema 版本（v25：Markdown 镜像同步台账，见 migrate_v25）。
+SCHEMA_VERSION = 25
 # 备份文件名（放在数据库同目录）
 BACKUP_FILENAME = "stella_memory_backup.db"
 

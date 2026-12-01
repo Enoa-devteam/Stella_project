@@ -40,7 +40,37 @@ to `off`, with `shadow` and `enforce` available. Follow the dated
 enforcement. Missing proactive evidence, wrong targets, or changed candidates must
 prevent delivery. `tools/data_repair.py` provides source-driven preview/apply/revoke
 with column-level CAS; do not reassign an entire space to one person. See the
-[Rust guide](memory-rust-backend.en.md) for current-branch schema 24/API 4 compatibility.
+[Rust guide](memory-rust-backend.en.md) for current-branch schema 25/API 4 compatibility.
+
+## SQLite and Markdown dual storage
+
+SQLite remains authoritative for memory retrieval/RAG, ownership, evidence, and
+lifecycle. Markdown is a readable, editable mirror of active memory bodies; it
+cannot create candidates or evidence. `MEMORY_MARKDOWN_SYNC_MODE` defaults to
+`off`; `export` permits export, while `sync` permits body edits to update an
+existing SQLite row. Commands preview by default and require `--apply` to write.
+`sync` uses revision/hash checks to detect edits on both sides and writes both
+versions to `_conflicts/`; explicitly archiving or deleting a Markdown file
+preserves its body under `_archive/`.
+
+```bash
+MEMORY_MARKDOWN_SYNC_MODE=export python -m mneme.markdown_sync export
+MEMORY_MARKDOWN_SYNC_MODE=export python -m mneme.markdown_sync export --apply
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync sync
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync sync --apply
+python -m mneme.markdown_sync conflicts
+MEMORY_MARKDOWN_SYNC_MODE=sync python -m mneme.markdown_sync resolve <memory-id> --accept markdown --apply
+```
+
+Files live under `STELLA_HOME/memory/notes/`, in hash-scoped directories with
+filenames derived from hashed memory IDs. Group IDs, user IDs, raw sources,
+owners, and evidence fields are not exported. Front matter contains the Stella
+managed memory ID, revision, scope reference, and content hash; routine edits
+change only the body. Explicitly archive a note by deleting its file or setting
+`archive` to `true`. Resolve conflicts with `resolve <memory-id> --accept
+sqlite|markdown --apply` to choose one side explicitly. Sync is a CLI operation: the resident Bot,
+WebUI, and file watchers do not scan for changes. `user_profiles` and
+`atomic_facts` are outside the mirror's scope.
 
 ## Three Design Principles
 

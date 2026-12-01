@@ -4,7 +4,7 @@
 
 Stella 默认使用 `mneme/` 中的 Python 记忆实现（`memory/*` 是保持同一模块身份的兼容别名），也以它作为回退。
 可选的 `stella-memory-rust` wheel 经 `memory_rust` 命名空间提供原生检索与晋升。
-当前分支要求两侧均为 **backend API 4 / memory schema 24**（[源码合同](../development/contracts.md)）；已发布 6.1.0 的 API 2/schema 18 是历史快照。
+当前分支要求两侧均为 **backend API 4 / memory schema 25**（[源码合同](../development/contracts.md)）；已发布 6.1.0 的 API 2/schema 18 是历史快照。
 wheel 包版本与 Stella 应用版本独立。
 
 ## 运行模式
@@ -39,7 +39,7 @@ Rust 不负责 embedding HTTP、LLM 整合、schema 迁移、Python 异步锁、
 
 | 原生负载来源 | Backend API | Memory schema | Python |
 | --- | ---: | ---: | --- |
-| 当前分支源码合同 | 4 | 24 | 3.10+（`abi3`） |
+| 当前分支源码合同 | 4 | 25 | 3.10+（`abi3`） |
 | 本机 Windows `_native.pyd`（2026-11-04 隔离验证） | 4 | 24 | Python 3.14.7（本机证据） |
 | Stella `v6.1.0` 原生源码（`stella-memory-rust 0.1.0`） | 2 | 18 | 3.10+（`abi3`） |
 
@@ -47,10 +47,9 @@ Rust 不负责 embedding HTTP、LLM 整合、schema 迁移、Python 异步锁、
 **仅看包版本不能证明兼容**；使用对应 Stella Release 随包的 wheel，并核对导出常量。
 两侧必须遵守同一 owner/audience 合同，包括个人记忆作用域与来源绑定晋升。
 
-2026-11-04 的本机隔离验证确认 `_native.pyd` 导出 API 4/schema 24，`resolve_backend("rust")`
-选择该模块；定向兼容/晋升用例 22 项通过，`scripts/validate_rust_fullchain.py` 在临时库上
-通过原生检索冒烟与 Python/native 晋升 parity（`differ=false`）。这只证明当前本机产物与临时库，
-不替代 Release payload、干净 Windows VM 或安装/回滚验收。
+2026-11-04 的本机隔离验证是 API 4/schema 24 的历史证据。schema 25 加入 Markdown 同步台账，
+不改变 native 检索/晋升协议；仍须重建并验证导出 schema 25 的 wheel 后才能用于本分支。
+历史本机结果不替代 Release payload、干净 Windows VM 或安装/回滚验收。
 
 ## 发布资产
 

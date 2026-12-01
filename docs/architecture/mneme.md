@@ -14,6 +14,11 @@ Mneme 是 Stella 记忆子系统的正式 Python 包（2026-11-03 计划 §3.1�
   `memory.schema.DB_PATH` 与 `mneme.schema.DB_PATH` 命中同一实现。
 - CLI 双向可用：`python -m memory.schema` 转发到 `python -m mneme.schema`，
   退出码与输出一致。
+- 记忆 Markdown 镜像由 `mneme.markdown_sync` 管理，兼容入口为
+  `python -m memory.markdown_sync`。SQLite 继续保存 RAG、归属、证据与生命周期；
+  Markdown 只镜像 active 记忆正文，并通过 schema 25 的 hash/revision/outbox
+  台账做显式导出、正文同步、冲突保留和归档。默认关闭、默认预览，配置和操作见
+  [记忆系统](memory-system.md)。
 - 主动参与子系统在 [Aoede](aoede.md)；Mneme 不导入 Aoede，二者通过
   `stella_contracts/aoede.py` 的端口交互。`mneme/verification.py` 与求证
   attempt/tombstone 的持久生命周期在阶段二（S2-01）落地。

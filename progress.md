@@ -1,3 +1,29 @@
+## 2026-12-01 — Mneme SQLite + Markdown 双存储实施与 PR 准备
+
+- 结果：按 GitNexus 计划实现 WP01–WP07 本地范围，分支 codex/mneme-markdown-dual-storage 基于 origin/main@28c714c1；代码位于独立 Codex worktree，原工作区未提交内容未混入。
+- 实现：显式 export|sync|conflicts|resolve CLI，默认 dry-run、模式默认 off；哈希化 scope/file 路径、私有权限、outbox/lease/hash-only revision ledger、schema 25 trigger/migration、CAS 冲突与两侧保留、显式 archive、同步中断恢复；Markdown 编辑回写 SQLite 后刷新 FTS/scope/history cache。兼容入口和双语文档已补齐。检索入口与晋升门槛未修改。
+- 隔离回归：pytest tests/test_markdown_sync.py tests/test_migrations.py tests/test_message_store.py tests/test_memory_rust_selector.py -q：63 passed；含 SQLite 行删除后的 Markdown identity mismatch 与 archive collision 保留用例。Rust cargo test --manifest-path memory_rust/native/Cargo.toml --locked：26 passed；maturin 1.15.0 release wheel 在 /tmp 构建、隔离安装，导出 API 4 / schema 25。
+- 本地门禁：Ruff passed；scripts/check_docs.py 131 files / 1460 local links / 577 migration anchors / 0 errors；Rust fmt、message-flow --check、JSON 与 git diff --check passed。
+- 全量 pytest：首次 4542 passed / 42 skipped / 2 failed。消息流 manifest 已重新生成，独立 drift 测试与 --check 均通过；另一个 OneBot adapter 用例单独复现 arclet-alconna 导入错误：nepattern.BasePattern 需要 3 个泛型参数、上游依赖使用 2 个。flow 修复后未重跑全量，因此 full-suite gate 保留 NOT READY。
+- 尚未验收：Windows 发布 payload / 干净 VM、Markdown write-after-Rust retrieval parity、真实模型或 QQ；未访问真实 STELLA_HOME / 用户库。计划、feature 与 handoff 均记录该界限。
+- GitNexus：scope all 33 files / 70 symbols / 0 processes / LOW；compare origin/main 同为 33 / 70 / 0 / LOW；compare main 为 191 files / 589 symbols / 34 processes / CRITICAL（本地 main=53fcbb6，PR 基线 origin/main=28c714c1；主线累积差异 173 files，已另对 origin/main 复核）。三次检查均无 partial/truncated。
+- GitNexus UNKNOWN 补证：新 helper _sync_deleted_database_rows 无索引节点，rg 确认只有 _run 调用；identity mismatch 与 archive collision 用例已覆盖。
+- PR：#242 已创建于 https://github.com/Enoa-devteam/Stella_project/pull/242 。提交 a539396cc516c6a3e504836da0123b33b7f80476 的 GitHub CI 与 Dashboard CI 全部通过：17 项 checks pass，含 Python 3.10/3.11/3.12 全量测试。
+- 状态记录提交前图检查：scope all 4 files / 3 symbols / 0 processes / LOW；compare origin/main 33 / 70 / 0 / LOW；compare main 191 / 590 / 34 / CRITICAL（同为 stale local main 累积差异）。均无 partial/truncated。
+- Follow-up：已创建验收 Issue [#243](https://github.com/Enoa-devteam/Stella_project/issues/243)，覆盖 Windows release payload/干净 VM、隔离 v24→v25 迁移与恢复演练、Markdown 编辑后的 Rust/native retrieval parity；不得使用生产 STELLA_HOME 或用户数据库。PR #242 描述已回链。
+- 最新 PR head `962cbb71b860b17b84debe8f1faa6fa6d437eaae` 的 GitHub CI 与 Dashboard CI 均全绿（17 checks）；PR 仍等待 review。
+- Next：等待 PR review，并按 Issue #243 准备隔离发布/迁移/Rust parity 验收；QQ/model 不作为该存储合同 issue 的门槛，若需产品链路验收另行授权。
+
+## 2026-12-01 — Mneme SQLite + Markdown 双存储实施启动
+
+- Scope 与优先级。用户授权开启独立 PR 并执行计划；当前分支 `codex/mneme-markdown-dual-storage` 基于 `origin/main` `28c714c1`，`MNEME-MARKDOWN-DUAL-STORE-IMPL` 成为唯一 `active_feature`。AOEDE benchmark 标为 `blocked`，其 `proactive_eval/`、`core/evaluation/`、`memory_eval/`、数据与报告所有权不变。
+- 文件所有权。新任务限定在 `mneme/markdown_sync.py`、兼容跳板、schema/migrations/native version constants、专属 tests/fixtures、双语架构/合同文档及状态文件；不触碰 AOEDE benchmark 实现目录。
+- WP00 决策。v1 使用显式 `export` / `sync` / `conflicts` CLI，默认 `MEMORY_MARKDOWN_SYNC_MODE=off`、dry-run，写入必须 `--apply`；不加 WebUI 编辑器或常驻扫描。只允许正文编辑与明确归档，scope/file key 哈希化，数据库租约串行，冲突两侧保留，完整 DB 扫描兜底 outbox。
+- GitNexus。1.6.12 当前 `origin/main` 索引：130160 nodes / 327653 edges / 1288 clusters / 788 flows。`retrieve_memories` CRITICAL；candidate promotion、`_migrate`、`run_migrations`、`create_memories_table` HIGH；`RustMemoryBackend.promote` 与 schema constants UNKNOWN，已做源码补查。索引遗漏 3636/3836 candidates、45 walks、33 depth caps、1169 callees 和 379 跨语言字段，详见计划。
+- Files。[工程计划](docs/plans/2026-12-01-gitnexus-plan-mneme-markdown-dual-storage.md)、双语历史导航、`feature_list.json`、`progress.md`、`session-handoff.md`。
+- Verification。WP00 合同与 GitNexus 基线已记录；本轮代码/业务测试尚未开始。没有读取实际 `STELLA_HOME` 或数据库。
+- Next。实现 WP01 只读导出/路径安全与临时 v24 夹具；随后 WP02 schema 25 outbox/state/revision log/lease 和迁移回归。每个代码包实施前按目标重新跑 impact。
+
 ## 2026-11-30 — Stella 代码与原创美术资源授权规范化
 
 - Scope 与结果。完成 LICENSE-ARTWORK。删除自定义 AGPL 附则，代码沿用 AGPL v3。39 个路径适用 CC BY-NC-SA 4.0，清单保留原徽标作者 Ruuuuusty 的署名并单列第三方模板文件。
