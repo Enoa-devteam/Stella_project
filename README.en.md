@@ -35,6 +35,14 @@ You decide where the models come from:
 
 > **OneBot V12 is an experimental feature.** V12 support is available by default and is meant for platforms other than QQ, but it has not yet been verified end to end against a real protocol implementation ([#186](https://github.com/Enoa-devteam/stella_project/issues/186)), and it covers less than V11. Use OneBot V11 for QQ and in production. See [Platform adapters · OneBot V12](docs/guides/platforms.en.md#onebot-v12).
 
+## 🗺️ Message Flow
+
+<p align="center">
+  <img src="docs/architecture/message-flow-overview.svg" alt="Stella message processing, reply delivery, and asynchronous memory flow" width="100%">
+</p>
+
+See [the full message lifecycle](docs/architecture/message-lifecycle.en.md) for implementation details.
+
 ## ✨ Features
 
 ### 🪶 Runs in a small window

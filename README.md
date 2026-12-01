@@ -35,6 +35,14 @@ Stella 原生为消费级硬件上可部署的大语言模型设计。其仅需 
 
 > **OneBot V12 为实验性功能。** V12 接入已默认可用，用于连接 QQ 以外的平台，但尚未在真实协议端上完成收发验证（[#186](https://github.com/Enoa-devteam/stella_project/issues/186)），功能范围也小于 V11。QQ 与生产环境请使用 OneBot V11。详见 [平台适配器 · OneBot V12](docs/guides/platforms.md#onebot-v12)。
 
+## 🗺️ 消息处理流程
+
+<p align="center">
+  <img src="docs/architecture/message-flow-overview.svg" alt="Stella 消息处理、回复投递与异步记忆流程图" width="100%">
+</p>
+
+完整处理细节见[一次消息的处理流程](docs/architecture/message-lifecycle.md)。
+
 ## ✨ 特性
 
 ### 🪶 小窗口也能跑
