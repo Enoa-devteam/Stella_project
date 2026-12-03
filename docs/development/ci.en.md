@@ -9,7 +9,7 @@
 | `lint` | `ruff check .` (Python 3.11) |
 | `memory-benchmark-public` | Depends on `lint`: runs the retrieval benchmark on public PersonaMem data; `--gate` fails the job below threshold |
 | `security` | `pip-audit -r requirements.txt` (blocking; no advisory is ignored) + `bandit` (non-blocking; report uploaded as an artifact) |
-| `test` | 3.10 / 3.11 / 3.12 version matrix; installs base and optional platform bridge dependencies from `requirements-platform.lock`, runs `pytest tests/ --cov=. --cov-branch -n auto`, and uploads coverage as an artifact |
+| `test` | 3.10 / 3.11 / 3.12 version matrix; installs base and optional platform bridge dependencies from `requirements-platform.lock` plus `.[cometa]` under the same constraints so real Codex SDK typed replays run, runs `pytest tests/ --cov=. --cov-branch -n auto`, and uploads coverage as an artifact |
 | `cli` | The Rust CLI (`cli/`): `cargo fmt --check` + `clippy -- -D warnings` + `cargo test`, plus a help-text smoke test over the subcommand list (doctor/init/start/stop/restart/status/logs/upgrade/migrate/plugin/capabilities/manifest/compose) so refactors cannot silently drop commands |
 | `rust-crates` | windows-latest matrix: `cargo test --locked` for `desktop/src-tauri`, `stella-installer/src-tauri`, `desktop/launcher`, `runtime-manager` and `memory_rust/native`, plus `scripts/check_rust_msrv.py` to confirm each declared `rust-version` covers the locked dependencies (crates without a `rust-version` are skipped; currently `desktop/src-tauri`, `stella-installer/src-tauri`, and `desktop/launcher` declare none) (#182: CI used to compile only `cli`, so dependency API breaks surfaced at release time). The desktop shell gets a placeholder `desktop/dashboard-dist` so `generate_context!()` compiles |
 | `windows-native` | Runs `pytest tests/windows` on windows-latest — the native matrix for process trees, upgrades, and installation reliability (sentinels/PIDs/activation records depend on real Windows semantics) |
@@ -23,7 +23,7 @@
 **Reproduce the CI environment locally**:
 
 ```bash
-pip install -r requirements-platform.lock -r requirements-dev.txt pytest pytest-asyncio pytest-cov pytest-xdist pytest-timeout
+pip install -r requirements-platform.lock -c requirements-platform.lock '.[cometa]' -r requirements-dev.txt pytest pytest-asyncio pytest-cov pytest-xdist pytest-timeout
 ruff check .
 pytest tests/ --cov=. --cov-branch -n auto --dist loadgroup --timeout=120 --timeout-method=thread
 ```

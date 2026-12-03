@@ -9,7 +9,7 @@
 | `lint` | `ruff check .`（Python 3.11） |
 | `memory-benchmark-public` | 依赖 `lint`：在公开 PersonaMem 数据上跑检索基准，`--gate` 不达标即失败 |
 | `security` | `pip-audit -r requirements.txt`（阻塞，不豁免任何公告）+ `bandit`（非阻塞，报告上传为 artifact） |
-| `test` | 3.10 / 3.11 / 3.12 三版本矩阵，从 `requirements-platform.lock` 安装基础与可选平台桥接依赖，再运行 `pytest tests/ --cov=. --cov-branch -n auto`，覆盖率报告上传为 artifact |
+| `test` | 3.10 / 3.11 / 3.12 三版本矩阵，从 `requirements-platform.lock` 安装基础与可选平台桥接依赖，并在同一约束下安装 `.[cometa]` 以运行真实 Codex SDK 类型回放，再运行 `pytest tests/ --cov=. --cov-branch -n auto`，覆盖率报告上传为 artifact |
 | `cli` | Rust CLI（`cli/`）：`cargo fmt --check` + `clippy -- -D warnings` + `cargo test`，另对帮助文本做子命令清单冒烟（doctor/init/start/stop/restart/status/logs/upgrade/migrate/plugin/capabilities/manifest/compose），防止重构悄悄丢命令 |
 | `rust-crates` | windows-latest 矩阵：`desktop/src-tauri`、`stella-installer/src-tauri`、`desktop/launcher`、`runtime-manager`、`memory_rust/native` 各跑 `cargo test --locked`，并用 `scripts/check_rust_msrv.py` 确认声明的 `rust-version` 不低于锁定依赖要求（未声明 `rust-version` 的 crate 会被跳过，目前 `desktop/src-tauri`、`stella-installer/src-tauri`、`desktop/launcher` 均未声明）（#182：此前只编译 `cli`，依赖升级的 API 破坏要到发布才暴露）。桌面壳用占位 `desktop/dashboard-dist` 满足 `generate_context!()` |
 | `windows-native` | windows-latest 上跑 `pytest tests/windows`——进程树、升级与安装可靠性的原生矩阵（哨兵/PID/激活记录等都依赖真实 Windows 语义） |
@@ -23,7 +23,7 @@
 **本地复现 CI 环境**：
 
 ```bash
-pip install -r requirements-platform.lock -r requirements-dev.txt pytest pytest-asyncio pytest-cov pytest-xdist pytest-timeout
+pip install -r requirements-platform.lock -c requirements-platform.lock '.[cometa]' -r requirements-dev.txt pytest pytest-asyncio pytest-cov pytest-xdist pytest-timeout
 ruff check .
 pytest tests/ --cov=. --cov-branch -n auto --dist loadgroup --timeout=120 --timeout-method=thread
 ```

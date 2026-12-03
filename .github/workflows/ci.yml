@@ -149,7 +149,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-platform.lock
+          pip install -r requirements-platform.lock -c requirements-platform.lock '.[cometa]'
           pip install -r requirements-dev.txt 2>/dev/null || true  # 开发依赖可选
           pip install pytest pytest-asyncio pytest-cov pytest-xdist pytest-timeout
 
