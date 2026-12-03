@@ -39,7 +39,6 @@ import os
 import time
 from collections.abc import Callable
 from contextlib import AsyncExitStack, asynccontextmanager, suppress
-from datetime import timedelta
 from typing import Any
 
 from capability.providers.mcp.model import (
@@ -91,12 +90,12 @@ def _is_protocol_error(exc: BaseException) -> bool:
     处理，不能当作传输中断去拆会话。SDK 是可选依赖，所以按类型名兜底识别。
     """
     try:
-        from mcp.shared.exceptions import McpError
+        from mcp import MCPError
     except ImportError:  # pragma: no cover - SDK 未安装时只剩鸭子识别
-        McpError = None  # noqa: N806
-    if McpError is not None and isinstance(exc, McpError):
+        MCPError = None  # noqa: N806
+    if MCPError is not None and isinstance(exc, MCPError):
         return True
-    return type(exc).__name__ == "McpError"
+    return type(exc).__name__ in ("MCPError", "McpError")
 
 
 def _is_session_terminated(exc: BaseException) -> bool:
@@ -121,7 +120,8 @@ def _tools_from_result(result: Any) -> list[tuple[str, str, Any]]:
     for tool in tools:
         name = str(getattr(tool, "name", "") or "")
         description = str(getattr(tool, "description", "") or "")
-        out.append((name, description, getattr(tool, "inputSchema", None)))
+        schema = getattr(tool, "input_schema", getattr(tool, "inputSchema", None))
+        out.append((name, description, schema))
     return out
 
 
@@ -529,7 +529,7 @@ class McpServerClient:
             self._backoff = min(self._backoff * 2, self.config.reconnect_max_seconds)
             raise McpClientError(f"MCP server {self.server_id} 连接中断") from None
 
-        if getattr(result, "isError", False):
+        if getattr(result, "is_error", getattr(result, "isError", False)):
             self.status.failure_count += 1
             detail = content_to_text(result, 200)
             raise McpToolError(f"工具 {remote_name} 返回错误: {detail}" if detail else f"工具 {remote_name} 返回错误")
@@ -596,25 +596,28 @@ class McpServerClient:
     @asynccontextmanager
     async def _sdk_http(self, config: ServerConfig):
         headers = self._http_headers(config)
+        import httpx2
         from mcp import ClientSession
-        from mcp.client.streamable_http import streamablehttp_client
+        from mcp.client.streamable_http import streamable_http_client
 
         async with (
-            streamablehttp_client(
-                config.url,
+            httpx2.AsyncClient(
                 headers=headers or None,
-                timeout=timedelta(seconds=config.connect_timeout),
-            ) as (read, write, _get_session_id),
+                # Preserve the SDK's five-minute SSE idle timeout; tool calls
+                # have their own call_timeout deadline.
+                timeout=httpx2.Timeout(config.connect_timeout, read=300.0),
+            ) as http_client,
+            streamable_http_client(config.url, http_client=http_client) as (read, write),
             ClientSession(read, write, message_handler=self._sdk_message_handler) as session,
         ):
             yield _SdkSession(session)
 
-    def _sdk_message_handler(self, message: Any) -> None:
+    async def _sdk_message_handler(self, message: Any) -> None:
         """SDK 消息回调：只认 tools/list_changed 通知，其余一律忽略。"""
         try:
             if isinstance(message, BaseException):
                 return
-            root = getattr(message, "root", None)
+            root = getattr(message, "root", message)
             method = getattr(root, "method", None)
             if method == "notifications/tools/list_changed":
                 self._on_tools_changed_notification()
