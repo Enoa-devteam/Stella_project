@@ -32,54 +32,6 @@ You decide where the models come from:
 
 > **OneBot V12 is an experimental feature.** V12 support is available by default and is meant for platforms other than QQ, but it has not yet been verified end to end against a real protocol implementation ([#186](https://github.com/Enoa-devteam/stella_project/issues/186)), and it covers less than V11. Use OneBot V11 for QQ and in production. See [Platform adapters · OneBot V12](docs/guides/platforms.en.md#onebot-v12).
 
-## ✨ Features
-
-### 🪶 Runs in a small window
-
-- **🧰 Tools are decoupled from personality** -- Capability routing first decides which tool a message needs. Tools run outside the chat context and hand back a single conclusion to Stella, so installing more plugins never eats into the conversation window. → [Capability system](docs/architecture/capability-system.en.md)
-- **🗜 Long conversations stay connected** -- Early conversation that rolls out of the window is compressed into a recap automatically. The session summary, recent raw messages, and topic summary never overlap, and each has its own adjustable budget. → [Budget split](docs/reference/configuration.en.md#budget-split-of-the-8192-working-window)
-- **🎯 Memories are injected on demand** -- Only a few filtered memories relevant to the current conversation are injected. Boundaries, dietary restrictions, and similar information only constrain behavior and are never brought up as topics. → [Memory system](docs/architecture/memory-system.en.md)
-
-### 🧠 Remembers, and forgets
-
-- **🔍 Memories need evidence** -- Candidates come in easily, but promotion is strict: confidence accumulates only when the same thing is mentioned repeatedly, something a user tells the Bot directly can be accepted after one mention, and candidates without new evidence for a long time are discarded. Filtering happens in an auditable, reversible database and does not use the conversation budget.
-- **🔎 Hybrid search** -- SQLite FTS5 full-text indexing with multidimensional weighted ranking, plus optional local embedding semantic search that falls back automatically when the service is unavailable.
-- **♻️ It forgets** -- Lifetimes are set per memory type, low-value memories are archived automatically, and long memories are split into atomic facts.
-- **📚 Standalone knowledge base** -- A document library kept separate from personal memories. It imports Markdown / TXT / PDF / DOCX / URLs and has a review-and-publish workflow and citation-style injection. → [Knowledge base](docs/architecture/knowledge-base.en.md)
-
-### 💬 Gets along like a group member
-
-- **🙋 Starts conversations** -- Information picked up passively in group chats is sparse, so Stella @-mentions active members to chat or confirm memories, within daily quotas, per-user cooldowns, and back-off after repeated non-responses.
-- **🏠 Shared spaces across groups** -- Several groups can belong to one space and share user profiles, long-term memories, and personality, while message history, topic state, and mute switches stay isolated per group.
-- **🎭 Expression evolves with the group** (off by default) -- Learns from reply outcomes which phrasings are worth reusing and what the group's slang means, starting in a shadow mode that only records and never intervenes. → [Configuration reference](docs/reference/configuration.en.md)
-- **🖼 It can see images** (off by default) -- Once a vision model endpoint is bound, images in @-mentioned messages are captioned into text before entering the conversation. Without a binding, behavior is unchanged.
-- **⏰ Scheduled tasks** (off by default) -- Group members can schedule cron reminders, and admins can set up bounded scheduled Agent tasks. → [Scheduling](docs/guides/scheduling.en.md)
-
-### 🛠 Deployment and operations
-
-- **🔄 Seven model roles, mixed freely** -- Conversation, capability routing, plugin borrowing, session compression, memory consolidation, memory extraction, and image captioning each choose their own endpoint, combining local and online freely. Changing models or deployment modes does not require rebuilding the memory database. → [Endpoints and roles](docs/reference/configuration.en.md#endpoint-and-role-two-layer-configuration)
-- **💰 Usage and budget are visible** -- Online token usage is logged daily by role, endpoint, and model, and you can see the provider's prefix-cache hit rate. When the daily budget is exceeded, only memory consolidation pauses by default; the group chat continues as usual. → [LLM budget](docs/architecture/llm-budget.en.md)
-- **🖥 WebUI and desktop app** -- The browser and the Windows desktop app share one admin panel, covering configuration, environment checks, runtime status, and management of the knowledge base, Skills, scheduled tasks, and more. → [WebUI](docs/guides/webui.en.md)
-
-### 🔌 Platforms and ecosystem
-
-- **🔗 OneBot V11 / V12** -- QQ connects through a OneBot V11 implementation (such as NapCat). OneBot V12 targets other platforms and is currently **experimental** (see the note above). → [Platform adapters](docs/guides/platforms.en.md)
-- **🧩 AstrBot plugin compatibility** -- Drop existing AstrBot plugins into `data/plugins/` and they run without source changes. Plugin cards are rendered by local Chromium. → [Installing plugins](docs/guides/plugins.en.md)
-- **🤖 Skills and external Agents** -- Supports Anthropic-style Skills whose scripts run in a controlled sandbox, and can delegate long tasks such as coding and research to OpenAI Codex (Cometa). → [Skills](docs/guides/skills.en.md) · [Cometa](docs/guides/cometa.en.md)
-- **🧪 Extensible and verifiable** -- Pipeline pre/post Hooks and automatic loading from the extensions directory. Unit, integration, and vendor-neutral contract tests cover memory promotion, cross-user isolation, and routing fallback, with probe regressions against real models. → [Development guide](docs/development/README.en.md)
-
-## 🗺️ Message Flow
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview.en-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.en.svg">
-    <img src="docs/architecture/message-flow-overview.en.svg" alt="Stella message processing and asynchronous memory flow" width="100%">
-  </picture>
-</p>
-
-See [the full message lifecycle](docs/architecture/message-lifecycle.en.md) for implementation details.
-
 ## 🚀 Installation
 
 Stella needs two things: a OneBot protocol implementation ([NapCat](https://github.com/NapNeko/NapCatQQ) is recommended for QQ) and at least one model service (local [LM Studio](https://lmstudio.ai/) / `llama.cpp`, or any OpenAI-compatible API).
@@ -127,6 +79,54 @@ python -m deploy start   # starts the Corona control plane and the managed bot p
 ```
 
 Intended for development and debugging. See [Starting a development instance](docs/development/environment.en.md#starting-a-development-instance).
+
+## ✨ Features
+
+### 🪶 Runs in a small window
+
+- **🧰 Tools are decoupled from personality** -- Capability routing first decides which tool a message needs. Tools run outside the chat context and hand back a single conclusion to Stella, so installing more plugins never eats into the conversation window. → [Capability system](docs/architecture/capability-system.en.md)
+- **🗜 Long conversations stay connected** -- Early conversation that rolls out of the window is compressed into a recap automatically. The session summary, recent raw messages, and topic summary never overlap, and each has its own adjustable budget. → [Budget split](docs/reference/configuration.en.md#budget-split-of-the-8192-working-window)
+- **🎯 Memories are injected on demand** -- Only a few filtered memories relevant to the current conversation are injected. Boundaries, dietary restrictions, and similar information only constrain behavior and are never brought up as topics. → [Memory system](docs/architecture/memory-system.en.md)
+
+### 🧠 Remembers, and forgets
+
+- **🔍 Memories need evidence** -- Candidates come in easily, but promotion is strict: confidence accumulates only when the same thing is mentioned repeatedly, something a user tells the Bot directly can be accepted after one mention, and candidates without new evidence for a long time are discarded. Filtering happens in an auditable, reversible database and does not use the conversation budget.
+- **🔎 Hybrid search** -- SQLite FTS5 full-text indexing with multidimensional weighted ranking, plus optional local embedding semantic search that falls back automatically when the service is unavailable.
+- **♻️ It forgets** -- Lifetimes are set per memory type, low-value memories are archived automatically, and long memories are split into atomic facts.
+- **📚 Standalone knowledge base** -- A document library kept separate from personal memories. It imports Markdown / TXT / PDF / DOCX / URLs and has a review-and-publish workflow and citation-style injection. → [Knowledge base](docs/architecture/knowledge-base.en.md)
+
+### 💬 Gets along like a group member
+
+- **🙋 Starts conversations** -- Information picked up passively in group chats is sparse, so Stella @-mentions active members to chat or confirm memories, within daily quotas, per-user cooldowns, and back-off after repeated non-responses.
+- **🏠 Shared spaces across groups** -- Several groups can belong to one space and share user profiles, long-term memories, and personality, while message history, topic state, and mute switches stay isolated per group.
+- **🎭 Expression evolves with the group** (off by default) -- Learns from reply outcomes which phrasings are worth reusing and what the group's slang means, starting in a shadow mode that only records and never intervenes. → [Configuration reference](docs/reference/configuration.en.md)
+- **🖼 It can see images** (off by default) -- Once a vision model endpoint is bound, images in @-mentioned messages are captioned into text before entering the conversation. Without a binding, behavior is unchanged.
+- **⏰ Scheduled tasks** (off by default) -- Group members can schedule cron reminders, and admins can set up bounded scheduled Agent tasks. → [Scheduling](docs/guides/scheduling.en.md)
+
+### 🛠 Deployment and operations
+
+- **🔄 Seven model roles, mixed freely** -- Conversation, capability routing, plugin borrowing, session compression, memory consolidation, memory extraction, and image captioning each choose their own endpoint, combining local and online freely. Changing models or deployment modes does not require rebuilding the memory database. → [Endpoints and roles](docs/reference/configuration.en.md#endpoint-and-role-two-layer-configuration)
+- **💰 Usage and budget are visible** -- Online token usage is logged daily by role, endpoint, and model, and you can see the provider's prefix-cache hit rate. When the daily budget is exceeded, only memory consolidation pauses by default; the group chat continues as usual. → [LLM budget](docs/architecture/llm-budget.en.md)
+- **🖥 WebUI and desktop app** -- The browser and the Windows desktop app share one admin panel, covering configuration, environment checks, runtime status, and management of the knowledge base, Skills, scheduled tasks, and more. → [WebUI](docs/guides/webui.en.md)
+
+### 🔌 Platforms and ecosystem
+
+- **🔗 OneBot V11 / V12** -- QQ connects through a OneBot V11 implementation (such as NapCat). OneBot V12 targets other platforms and is currently **experimental** (see the note above). → [Platform adapters](docs/guides/platforms.en.md)
+- **🧩 AstrBot plugin compatibility** -- Drop existing AstrBot plugins into `data/plugins/` and they run without source changes. Plugin cards are rendered by local Chromium. → [Installing plugins](docs/guides/plugins.en.md)
+- **🤖 Skills and external Agents** -- Supports Anthropic-style Skills whose scripts run in a controlled sandbox, and can delegate long tasks such as coding and research to OpenAI Codex (Cometa). → [Skills](docs/guides/skills.en.md) · [Cometa](docs/guides/cometa.en.md)
+- **🧪 Extensible and verifiable** -- Pipeline pre/post Hooks and automatic loading from the extensions directory. Unit, integration, and vendor-neutral contract tests cover memory promotion, cross-user isolation, and routing fallback, with probe regressions against real models. → [Development guide](docs/development/README.en.md)
+
+## 🗺️ Message Flow
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview.en-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.en.svg">
+    <img src="docs/architecture/message-flow-overview.en.svg" alt="Stella message processing and asynchronous memory flow" width="100%">
+  </picture>
+</p>
+
+See [the full message lifecycle](docs/architecture/message-lifecycle.en.md) for implementation details.
 
 ## 📖 Documentation
 

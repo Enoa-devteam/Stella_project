@@ -32,54 +32,6 @@ Stella 原生为消费级硬件上可部署的大语言模型设计。其仅需 
 
 > **OneBot V12 为实验性功能。** V12 接入已默认可用，用于连接 QQ 以外的平台，但尚未在真实协议端上完成收发验证（[#186](https://github.com/Enoa-devteam/stella_project/issues/186)），功能范围也小于 V11。QQ 与生产环境请使用 OneBot V11。详见 [平台适配器 · OneBot V12](docs/guides/platforms.md#onebot-v12)。
 
-## ✨ 特性
-
-### 🪶 小窗口也能跑
-
-- **🧰 工具与人格解耦** —— 能力路由先判断这句话需要什么工具，工具在聊天上下文之外执行，只把一句结论交回给 Stella。插件装得再多，也不占对话窗口。→ [能力系统](docs/architecture/capability-system.md)
-- **🗜 长对话不断线** —— 滚出窗口的早期对话自动压缩成回顾；会话摘要、最近原文与话题摘要三层互不重叠，预算分别可调。→ [预算切分](docs/reference/configuration.md#8192-工作窗口的预算切分)
-- **🎯 记忆按需注入** —— 只注入与当前对话相关、筛选过的几条记忆。边界、忌口这类信息只用于约束行为，不会被当作话题提起。→ [记忆系统](docs/architecture/memory-system.md)
-
-### 🧠 会记住，也会遗忘
-
-- **🔍 记忆需要证据** —— 候选宽进、晋升严出：同一件事被反复提到才会累积置信度，用户直接对 Bot 说的话单次即可采信，长期没有新证据的候选自动淘汰。筛选在可审计、可回滚的数据库中完成，不占对话预算。
-- **🔎 混合检索** —— SQLite FTS5 全文索引加多维加权排序，可选接入本地 embedding 语义检索，服务不可用时自动降级。
-- **♻️ 会遗忘** —— 按记忆类型设定生命周期，低价值记忆自动归档，长记忆拆分为原子事实。
-- **📚 独立知识库** —— 与个人记忆分开维护的资料库，支持 Markdown / TXT / PDF / DOCX / URL 导入，带审核发布流程与引用式注入。→ [知识库](docs/architecture/knowledge-base.md)
-
-### 💬 像群友一样相处
-
-- **🙋 主动搭话** —— 群聊中被动获得的信息很稀疏，Stella 会主动 @ 活跃成员聊天或确认记忆，并受每日配额、用户冷却与无回应退避限制。
-- **🏠 多群共享空间** —— 多个群可归入同一空间，共享用户画像、长期记忆与人格；消息记录、话题状态与静音开关仍按群隔离。
-- **🎭 表达随群体进化**（默认关闭）—— 从回复效果中学习哪些表达值得复用、群内黑话是什么意思；先以影子模式只记录、不干预。→ [配置参考](docs/reference/configuration.md)
-- **🖼 能看图**（默认关闭）—— 绑定一个视觉模型端点后，被 @ 消息中的图片会先转述成文字再进入对话；未绑定时行为不变。
-- **⏰ 定时任务**（默认关闭）—— 群成员可预约 Cron 提醒，管理员可设置有边界的定时 Agent 任务。→ [定时任务](docs/guides/scheduling.md)
-
-### 🛠 部署与运维
-
-- **🔄 七个模型角色自由搭配** —— 对话、能力路由、插件借用、会话压缩、记忆整合、记忆提取、图片转述各自指定端点，本地与在线任意组合；更换模型或部署模式不需要重建记忆库。→ [端点与角色](docs/reference/configuration.md#端点与角色两层配置)
-- **💰 用量与预算可见** —— 在线 token 用量按角色、端点与模型记日账，可查看厂商前缀缓存命中率；超出每日预算时默认只暂停记忆整理，群里照常聊天。→ [LLM 预算](docs/architecture/llm-budget.md)
-- **🖥 WebUI 与桌面程序** —— 浏览器与 Windows 桌面程序共用同一套管理面板，覆盖配置、环境自检、运行状态以及知识库、Skills、定时任务等管理。→ [WebUI](docs/guides/webui.md)
-
-### 🔌 平台与生态
-
-- **🔗 OneBot V11 / V12** —— QQ 通过 OneBot V11 协议端（如 NapCat）接入；OneBot V12 面向其他平台，目前为**实验性**功能（见上文说明）。→ [平台适配器](docs/guides/platforms.md)
-- **🧩 兼容 AstrBot 插件** —— 现成的 AstrBot 插件放进 `data/plugins/` 即可运行，无需修改源码；插件卡片由本地 Chromium 渲染。→ [插件安装](docs/guides/plugins.md)
-- **🤖 Skills 与外部 Agent** —— 支持 Anthropic 风格的 Skills，脚本在受控沙盒中执行；编码、调研等长任务可委派给 OpenAI Codex（Cometa）。→ [Skills](docs/guides/skills.md) · [Cometa](docs/guides/cometa.md)
-- **🧪 可扩展、可验证** —— Pipeline 前后置 Hook 与扩展目录自动加载；单元、集成与厂商中立契约测试覆盖记忆晋升、跨用户隔离与路由降级，另有针对真实模型的探针回归。→ [开发指南](docs/development/README.md)
-
-## 🗺️ 消息处理流程
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.svg">
-    <img src="docs/architecture/message-flow-overview.svg" alt="Stella 消息处理、回复投递与异步记忆流程图" width="100%">
-  </picture>
-</p>
-
-完整处理细节见[一次消息的处理流程](docs/architecture/message-lifecycle.md)。
-
 ## 🚀 安装
 
 运行 Stella 需要两样东西：一个 OneBot 协议端（QQ 推荐 [NapCat](https://github.com/NapNeko/NapCatQQ)），以及至少一个模型服务（本地 [LM Studio](https://lmstudio.ai/) / `llama.cpp`，或任意 OpenAI 兼容 API）。
@@ -127,6 +79,54 @@ python -m deploy start   # 启动 Corona 控制面与受管 Bot 进程
 ```
 
 适合开发与调试，详见 [环境准备](docs/development/environment.md#启动开发实例)。
+
+## ✨ 特性
+
+### 🪶 小窗口也能跑
+
+- **🧰 工具与人格解耦** —— 能力路由先判断这句话需要什么工具，工具在聊天上下文之外执行，只把一句结论交回给 Stella。插件装得再多，也不占对话窗口。→ [能力系统](docs/architecture/capability-system.md)
+- **🗜 长对话不断线** —— 滚出窗口的早期对话自动压缩成回顾；会话摘要、最近原文与话题摘要三层互不重叠，预算分别可调。→ [预算切分](docs/reference/configuration.md#8192-工作窗口的预算切分)
+- **🎯 记忆按需注入** —— 只注入与当前对话相关、筛选过的几条记忆。边界、忌口这类信息只用于约束行为，不会被当作话题提起。→ [记忆系统](docs/architecture/memory-system.md)
+
+### 🧠 会记住，也会遗忘
+
+- **🔍 记忆需要证据** —— 候选宽进、晋升严出：同一件事被反复提到才会累积置信度，用户直接对 Bot 说的话单次即可采信，长期没有新证据的候选自动淘汰。筛选在可审计、可回滚的数据库中完成，不占对话预算。
+- **🔎 混合检索** —— SQLite FTS5 全文索引加多维加权排序，可选接入本地 embedding 语义检索，服务不可用时自动降级。
+- **♻️ 会遗忘** —— 按记忆类型设定生命周期，低价值记忆自动归档，长记忆拆分为原子事实。
+- **📚 独立知识库** —— 与个人记忆分开维护的资料库，支持 Markdown / TXT / PDF / DOCX / URL 导入，带审核发布流程与引用式注入。→ [知识库](docs/architecture/knowledge-base.md)
+
+### 💬 像群友一样相处
+
+- **🙋 主动搭话** —— 群聊中被动获得的信息很稀疏，Stella 会主动 @ 活跃成员聊天或确认记忆，并受每日配额、用户冷却与无回应退避限制。
+- **🏠 多群共享空间** —— 多个群可归入同一空间，共享用户画像、长期记忆与人格；消息记录、话题状态与静音开关仍按群隔离。
+- **🎭 表达随群体进化**（默认关闭）—— 从回复效果中学习哪些表达值得复用、群内黑话是什么意思；先以影子模式只记录、不干预。→ [配置参考](docs/reference/configuration.md)
+- **🖼 能看图**（默认关闭）—— 绑定一个视觉模型端点后，被 @ 消息中的图片会先转述成文字再进入对话；未绑定时行为不变。
+- **⏰ 定时任务**（默认关闭）—— 群成员可预约 Cron 提醒，管理员可设置有边界的定时 Agent 任务。→ [定时任务](docs/guides/scheduling.md)
+
+### 🛠 部署与运维
+
+- **🔄 七个模型角色自由搭配** —— 对话、能力路由、插件借用、会话压缩、记忆整合、记忆提取、图片转述各自指定端点，本地与在线任意组合；更换模型或部署模式不需要重建记忆库。→ [端点与角色](docs/reference/configuration.md#端点与角色两层配置)
+- **💰 用量与预算可见** —— 在线 token 用量按角色、端点与模型记日账，可查看厂商前缀缓存命中率；超出每日预算时默认只暂停记忆整理，群里照常聊天。→ [LLM 预算](docs/architecture/llm-budget.md)
+- **🖥 WebUI 与桌面程序** —— 浏览器与 Windows 桌面程序共用同一套管理面板，覆盖配置、环境自检、运行状态以及知识库、Skills、定时任务等管理。→ [WebUI](docs/guides/webui.md)
+
+### 🔌 平台与生态
+
+- **🔗 OneBot V11 / V12** —— QQ 通过 OneBot V11 协议端（如 NapCat）接入；OneBot V12 面向其他平台，目前为**实验性**功能（见上文说明）。→ [平台适配器](docs/guides/platforms.md)
+- **🧩 兼容 AstrBot 插件** —— 现成的 AstrBot 插件放进 `data/plugins/` 即可运行，无需修改源码；插件卡片由本地 Chromium 渲染。→ [插件安装](docs/guides/plugins.md)
+- **🤖 Skills 与外部 Agent** —— 支持 Anthropic 风格的 Skills，脚本在受控沙盒中执行；编码、调研等长任务可委派给 OpenAI Codex（Cometa）。→ [Skills](docs/guides/skills.md) · [Cometa](docs/guides/cometa.md)
+- **🧪 可扩展、可验证** —— Pipeline 前后置 Hook 与扩展目录自动加载；单元、集成与厂商中立契约测试覆盖记忆晋升、跨用户隔离与路由降级，另有针对真实模型的探针回归。→ [开发指南](docs/development/README.md)
+
+## 🗺️ 消息处理流程
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/message-flow-overview-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/architecture/message-flow-overview.svg">
+    <img src="docs/architecture/message-flow-overview.svg" alt="Stella 消息处理、回复投递与异步记忆流程图" width="100%">
+  </picture>
+</p>
+
+完整处理细节见[一次消息的处理流程](docs/architecture/message-lifecycle.md)。
 
 ## 📖 文档
 
