@@ -149,7 +149,7 @@ python -m deploy start   # 启动 Corona 控制面与受管 Bot 进程
 ## 📄 License
 
 - **代码**采用 [GNU Affero General Public License v3.0](LICENSE)。未另有版本声明的 Stella 代码适用第 3 版或任何后续版本。版权 © 2026 Stella Project Contributors。
-- **原创美术资源**采用 [CC BY-NC-SA 4.0（署名—非商业性使用—相同方式共享）](LICENSE-CC-BY-NC-SA-4.0.txt)。适用文件和作者署名见[美术资源授权清单](assets/LICENSE.assets.txt)。
+- **原创美术资源**采用 [CC BY-NC-SA 4.0（署名—非商业性使用—相同方式共享）](LICENSE-CC-BY-NC-SA-4.0)。适用文件和作者署名见[美术资源授权清单](assets/LICENSE.assets.txt)。
 
 ## 💛 致谢
 
