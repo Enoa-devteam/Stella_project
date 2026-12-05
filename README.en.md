@@ -149,7 +149,7 @@ Use the [documentation index](docs/README.en.md) for guides, architecture, refer
 ## 📄 License
 
 - **Code** is licensed under the [GNU Affero General Public License v3.0](LICENSE). Stella code without a separate version declaration is available under version 3 or any later version. Copyright © 2026 Stella Project Contributors.
-- **Original artwork** is licensed under [CC BY-NC-SA 4.0 (Attribution–NonCommercial–ShareAlike)](LICENSE-CC-BY-NC-SA-4.0.txt). See the [artwork license notice](assets/LICENSE.assets.txt) for covered files and attribution.
+- **Original artwork** is licensed under [CC BY-NC-SA 4.0 (Attribution–NonCommercial–ShareAlike)](LICENSE-CC-BY-NC-SA-4.0). See the [artwork license notice](assets/LICENSE.assets.txt) for covered files and attribution.
 
 ## 💛 Acknowledgements
 
