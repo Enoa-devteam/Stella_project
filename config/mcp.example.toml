@@ -1,0 +1,30 @@
+# MCP Server 配置示例
+#
+# 复制到 STELLA_HOME/config/mcp.toml（文件名可用 MCP_CONFIG_FILE 改），并在 .env 设
+# MCP_ENABLED=true。每个 [servers.<id>] 是一个 MCP Server；<id> 只能含字母数字与 -_，
+# 能力声明里的 server = "<id>" 指向这里。
+#
+# 凭据只写**环境变量名**（auth_env），值放进程环境，不落盘到这个文件。
+# allowed_tools 是**路由白名单**：只有列出的远程工具参与自然语言路由；没列出的工具
+# 仍可被显式声明执行。它不是执行授权边界——真正限制可执行工具的是 Server 自己的策略
+# （例如 Ligamina 的 command_tools.allow）。
+
+# Ligamina 插件运行时：一个 daemon 在同一个端点后面运行 NoneBot / Koishi / AstrBot
+# 原生 Host。准备与启动见 docs/guides/ligamina-plugins.md。
+[servers.ligamina]
+enabled = true
+transport = "streamable_http"
+# 回环地址自动绕过 HTTP(S)_PROXY（系统代理常把 127.0.0.1 也转给代理而返回 502）
+url = "http://127.0.0.1:26780/mcp"
+auth_env = "LIGAMINA_MCP_TOKEN"
+# 名字从 live tools/list 复制，不要自己拼；中文命令在上游带哈希后缀，例如
+# cmd.koishi-demo.___-10ca9b67 对应 Koishi 的「猜数字」
+allowed_tools = [
+    "cmd.nonebot-demo.ligamina.echo",
+    "cmd.koishi-demo.ligamina.echo",
+    "cmd.astrbot-demo.ligamina_echo",
+]
+connect_timeout = 10.0
+# 上游单次命令 deadline 约 30 秒；要小于 COMES_TOOL_TIMEOUT（默认 60 秒）
+call_timeout = 40.0
+max_output_chars = 12000

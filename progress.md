@@ -1,3 +1,11 @@
+## 2026-12-06 — Ligamina 三生态插件 P0：MCP 文本命令接入
+
+- 结果：`LIGAMINA-P0-MCP-IMPL` done（产品 NOT READY）。[工程计划](docs/plans/2026-12-06-ligamina-plugin-runtime-plan.md) 基于 [接入研究](docs/reports/2026-12-02-ligamina-integration-research.md)；一个 Ligamina daemon 运行三 Host，stella 以普通 Streamable HTTP MCP Server 接入，示例配置与 [双语指南](docs/guides/ligamina-plugins.md) 已加入。`active_feature` 不变。
+- 修复：`Connection closed`（-32000）改走断连重连并标记 reconnecting；重连任务自身失败后续排；回环端点 `trust_env=False`；非 ASCII/超长工具名加哈希后缀，合法旧名不变。SDK 2.x 迁移已由 main（#227）完成，本分支沿用。Ligamina 侧修复在其仓库独立 PR。
+- Evidence：mcp 2.3.0 下 capability+scheduling 591 passed / 7 skipped；live 7/7；ruff、文档门禁通过。impact：`_schedule_reconnect` HIGH 已提示。
+- NOT READY：真实模型路由、QQ/WebChat、Windows 干净 VM、事件/Gateway、富媒体、联网/持久化插件；见对应 Issue。
+- Next：合入后按计划 P1（托管 daemon）推进。
+
 ## 2026-12-01 — Mneme SQLite + Markdown 双存储实施与 PR 准备
 
 - 结果：按 GitNexus 计划实现 WP01–WP07 本地范围，分支 codex/mneme-markdown-dual-storage 基于 origin/main@28c714c1；代码位于独立 Codex worktree，原工作区未提交内容未混入。

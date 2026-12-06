@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import re
 import time
 from dataclasses import dataclass, field
@@ -72,12 +73,29 @@ def sanitize_name_part(part: str) -> str:
 
 
 def mcp_tool_name(server_id: str, remote_tool: str) -> str:
-    """MCP 工具的内部命名空间名：``mcp_<server>_<tool>``。
+    """MCP 工具的内部命名空间名：``mcp_<server>_<tool>``，保证 ≤ ``TOOL_NAME_MAX``。
 
     必须带 Server 段：两个 Server 的同名工具若共用一个内部名，模型调用与
     ``_record_health`` 的健康度记账都会串线（方案 §10）。
+
+    远程名只含 ``[A-Za-z0-9_.-]`` 且拼接后不超长时沿用原规则（点改下划线），
+    已持久化的名字（如定时任务策略里的工具白名单）不变。其余情况——含其它字符
+    （中文等会全部塌成下划线而撞名）或超过 64 字符（OpenAI function name 上限，
+    模型端会直接拒收整个请求）——截断后追加原始远程名 SHA-256 的前 8 位，
+    让内部名唯一且合法。
     """
-    return f"mcp_{sanitize_name_part(server_id)}_{sanitize_name_part(remote_tool)}"
+    server = sanitize_name_part(server_id)
+    raw = (remote_tool or "").strip()
+    name = f"mcp_{server}_{sanitize_name_part(raw)}"
+    if _LEGACY_SAFE_TOOL_RE.fullmatch(raw) and len(name) <= TOOL_NAME_MAX:
+        return name
+    digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:8]
+    full = f"mcp_{server}_{re.sub(r'[^A-Za-z0-9_-]', '_', raw) or '_'}"
+    return f"{full[: TOOL_NAME_MAX - len(digest) - 1]}_{digest}"
+
+
+# 沿用旧命名规则的远程工具名：只有点会被改写（点改下划线），其余字符原样保留
+_LEGACY_SAFE_TOOL_RE = re.compile(r"[A-Za-z0-9_.-]+")
 
 
 @dataclass

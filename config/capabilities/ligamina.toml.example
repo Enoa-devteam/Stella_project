@@ -1,0 +1,29 @@
+# Ligamina 插件命令的能力声明示例
+#
+# 复制成 STELLA_HOME/config/capabilities/ligamina.toml 并按 live tools/list 改写。
+# 配套的 MCP Server 配置见 config/mcp.example.toml，步骤见 docs/guides/ligamina-plugins.md。
+#
+# 每个插件命令单独声明一条能力：
+# - tool 写 Ligamina 返回的**原样**工具名（cmd.<host>.<command>）；中文命令名被上游清洗
+#   并追加哈希后缀，按工具描述里的原命令名（如 `猜数字`）找到对应条目；
+# - examples / keywords 写用户会怎么说，规则同 information.toml.example；
+# - direct_reply = "tool_output"：插件回复本身就是给用户看的文本，原样转达。
+#
+# 每次调用都在 Ligamina 的临时私聊虚拟会话里执行：插件看不到真实群身份，
+# 不会向 QQ 等平台发送消息，命令结束后才发出的消息（定时器等）不计入结果。
+
+[[capability]]
+id = "ligamina.guess_number"
+description = "用 Koishi 猜数字插件开局或结束游戏"
+examples = ["来一局猜数字", "开始猜数字游戏", "结束猜数字"]
+keywords = ["猜数字游戏"]
+direct_reply = "tool_output"
+# 「猜数字」在 koishi-demo Host 上的实际工具名；换成你的 tools/list 结果
+providers = [{ kind = "mcp", server = "ligamina", tool = "cmd.koishi-demo.___-10ca9b67" }]
+
+[[capability]]
+id = "ligamina.team_nickname"
+description = "用 AstrBot 组队插件设置组队昵称"
+examples = ["把我的组队昵称设成测试员", "组队昵称改一下"]
+direct_reply = "tool_output"
+providers = [{ kind = "mcp", server = "ligamina", tool = "cmd.astrbot-demo.____-f0d4f036" }]

@@ -1,3 +1,10 @@
+## 2026-12-06 — Ligamina P0 MCP 接入交接
+
+- Status：PR 分支 `fix/ligamina-mcp-p0`（基于 main `2045f1d`）。计划与结果见 [计划 §7](docs/plans/2026-12-06-ligamina-plugin-runtime-plan.md)。
+- 复现：按 [指南](docs/guides/ligamina-plugins.md) 启动 combined daemon，设 `STELLA_LIGAMINA_LIVE_URL` 与 `LIGAMINA_MCP_TOKEN` 后运行 `pytest tests/capability/providers/test_mcp_ligamina_live.py`；重启用例另需 `STELLA_LIGAMINA_LIVE_RESTART_CMD`。
+- Blockers：模型路由、QQ/WebChat、Windows、事件/Gateway NOT READY，已登记 Issue。
+- Next：P1 Corona 托管 daemon。
+
 ## Current Handoff — Mneme SQLite + Markdown dual storage (2026-12-01)
 
 - Status：实现提交在 PR [#242](https://github.com/Enoa-devteam/Stella_project/pull/242)，开放并等待 review。未验证的发布/迁移/native parity 验收已提交为 [Issue #243](https://github.com/Enoa-devteam/Stella_project/issues/243)。最新 head `962cbb71b860b17b84debe8f1faa6fa6d437eaae` 的 GitHub CI 和 Dashboard CI 共 17 项 checks 全通过；不得自动合并。
