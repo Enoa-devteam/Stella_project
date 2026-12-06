@@ -35,11 +35,13 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import os
 import time
 from collections.abc import Callable
 from contextlib import AsyncExitStack, asynccontextmanager, suppress
 from typing import Any
+from urllib.parse import urlparse
 
 from capability.providers.mcp.model import (
     SERVER_DEGRADED,
@@ -96,6 +98,31 @@ def _is_protocol_error(exc: BaseException) -> bool:
     if MCPError is not None and isinstance(exc, MCPError):
         return True
     return type(exc).__name__ in ("MCPError", "McpError")
+
+
+# SDK 用 JSON-RPC 错误码 -32000（CONNECTION_CLOSED）报告连接已断；它借了协议错误的
+# 类型，但含义是传输失效，必须拆会话重连，不能当作「对端拒绝这次调用」。
+_CONNECTION_CLOSED_CODE = -32000
+
+
+def _is_connection_closed(exc: BaseException) -> bool:
+    if not _is_protocol_error(exc):
+        return False
+    error = getattr(exc, "error", None)
+    code = getattr(error, "code", getattr(exc, "code", None))
+    message = str(getattr(error, "message", "") or getattr(exc, "message", "") or exc).strip().lower()
+    return code == _CONNECTION_CLOSED_CODE or message == "connection closed"
+
+
+def _is_loopback_url(url: str) -> bool:
+    """URL 是否指向本机回环（localhost / 127.0.0.0/8 / ::1）。"""
+    host = (urlparse(url).hostname or "").strip().lower()
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 def _is_session_terminated(exc: BaseException) -> bool:
@@ -358,7 +385,11 @@ class McpServerClient:
     def _schedule_reconnect(self, delay: float) -> None:
         if self._close_requested:
             return
-        if self._reconnect_task is not None and not self._reconnect_task.done():
+        pending = self._reconnect_task
+        # 已有一个在等的重连就不重复排；但重连任务自己连接失败时要能排下一轮——
+        # 那时 pending 就是当前任务、尚未结束，若也拦掉，一次失败（如 Server 尚未
+        # 起来）后重连链就断了，Server 恢复也永远不再尝试。
+        if pending is not None and not pending.done() and pending is not asyncio.current_task():
             return
 
         async def _run() -> None:
@@ -513,7 +544,7 @@ class McpServerClient:
         except Exception as e:
             if _is_session_terminated(e):
                 raise _SessionTerminatedError from None
-            if _is_protocol_error(e):
+            if _is_protocol_error(e) and not _is_connection_closed(e):
                 # 对端用 JSON-RPC error 拒绝了这次调用（如参数不合 schema）：连接完好，
                 # 按工具错误返回，会话保留，错误文本带回给 agent 以便改参重试
                 self.status.failure_count += 1
@@ -525,6 +556,7 @@ class McpServerClient:
             self.status.failure_count += 1
             self.status.last_error = sanitize_error(str(e))
             await self._teardown_session()
+            self.status.state = SERVER_RECONNECTING  # 会话已作废，不能继续显示 ready
             self._schedule_reconnect(self._backoff)
             self._backoff = min(self._backoff * 2, self.config.reconnect_max_seconds)
             raise McpClientError(f"MCP server {self.server_id} 连接中断") from None
@@ -603,6 +635,9 @@ class McpServerClient:
         async with (
             httpx2.AsyncClient(
                 headers=headers or None,
+                # 本机端点不读系统代理：NO_PROXY=127.* 这类通配写法 httpx 不认，
+                # 回环请求会被转给代理（实测 502），与 core/llm 本地端点同一约定。
+                trust_env=not _is_loopback_url(config.url),
                 # Preserve the SDK's five-minute SSE idle timeout; tool calls
                 # have their own call_timeout deadline.
                 timeout=httpx2.Timeout(config.connect_timeout, read=300.0),

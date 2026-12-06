@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-06",
   "active_feature": "MNEME-MARKDOWN-DUAL-STORE-IMPL",
   "features": [
     {
@@ -2704,6 +2704,43 @@
         {
           "report": "https://github.com/Enoa-devteam/Stella_project/issues/243",
           "result": "Filed follow-up acceptance issue #243 for Windows release payload/clean VM, isolated v24→v25 backup/restore and Markdown operations, and Rust/native retrieval parity after Markdown edits. Production STELLA_HOME and user databases remain out of scope. PR #242 remains open for review."
+        }
+      ]
+    },
+    {
+      "id": "LIGAMINA-P0-MCP-IMPL",
+      "name": "Ligamina 三生态插件 P0：MCP 文本命令接入",
+      "description": "按 2026-12-02 接入研究形成工程计划并实施 P0：stella 作为通用 MCP 客户端连接独立 Ligamina daemon（NoneBot/Koishi/AstrBot 三 Host）。修复联调暴露的断连重连、回环代理与工具命名问题；Ligamina 侧问题在其仓库以通用方式修复。不含事件/Gateway、真实平台与模型路由验收。",
+      "status": "done",
+      "dependencies": [],
+      "scope": [
+        "docs/reports/2026-12-02-ligamina-integration-research.md（研究来源）",
+        "docs/plans/2026-12-06-ligamina-plugin-runtime-plan.md",
+        "capability/providers/mcp/client.py / model.py",
+        "tests/capability/providers/test_mcp_ligamina_regressions.py / test_mcp_ligamina_live.py",
+        "config/mcp.example.toml / config/capabilities/ligamina.toml.example",
+        "docs/guides/ligamina-plugins.md / .en.md / README 索引",
+        "feature_list.json / progress.md / session-handoff.md"
+      ],
+      "done_criteria": [
+        "工程计划含工作包、验证矩阵、后续阶段与回滚，并回填实施结果",
+        "一个 daemon 三 Host，经 Provider/Loader/能力路径调用三生态命令（含第三方插件），路由白名单生效",
+        "Host 崩溃与 daemon 重启后 Provider 自动恢复",
+        "测试暴露的问题按归属在两仓库分别修复并有回归测试；Ligamina 侧无 stella 专用代码",
+        "文档门禁、ruff、相关测试与 GitNexus detect-changes 记录完成"
+      ],
+      "evidence": [
+        {
+          "command": "WSL mcp 2.3.0：pytest tests/capability tests/scheduling",
+          "result": "591 passed / 7 skipped；新增 test_mcp_ligamina_regressions.py 18 项与 main 的 test_mcp_sdk.py 3 项通过。"
+        },
+        {
+          "command": "STELLA_LIGAMINA_LIVE_URL=http://127.0.0.1:26780/mcp pytest tests/capability/providers/test_mcp_ligamina_live.py（隔离临时目录）",
+          "result": "7/7；三生态 31 工具，Host 崩溃恢复约 3–6 s，daemon 重启恢复约 21 s。"
+        },
+        {
+          "command": "GitNexus upstream impact（CLI）；ruff check；python scripts/check_docs.py",
+          "result": "_schedule_reconnect HIGH（16 impacted / 4 direct / 1 process，已提示，未豁免），_call_once/_sdk_http/mcp_tool_name/_is_protocol_error LOW；ruff 与文档门禁通过；detect-changes 见 PR。"
         }
       ]
     }

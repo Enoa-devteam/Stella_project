@@ -8,6 +8,7 @@ Choose the page matching your task; these are maintained documents, not dated ac
 | --- | --- |
 | [Windows install, upgrade, and start](windows-install.en.md) | Download and install, first configuration, upgrade, data location |
 | [Installing plugins](plugins.en.md) | Install AstrBot plugins, add capability declarations, confirm routing |
+| [Ligamina plugins](ligamina-plugins.en.md) | Use NoneBot / Koishi / AstrBot plugin commands through a separate Ligamina runtime |
 | [Docker deployment](deployment-docker.en.md) | Deploy containers, migrate or back up |
 | [WebUI administration](webui.en.md) | Administer the panel, auth or first-run issues |
 | [NoneBot platform adapters](platforms.en.md) | Select platforms, configure adapters, and review bundle/blocking policy |
