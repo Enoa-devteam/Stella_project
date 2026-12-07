@@ -86,4 +86,4 @@ pillow>=12.3.0
 # 而不写进自己的 requirements.txt（bilibili 插件的 bili_client.py 就是）。
 # 开发机上它是别的包的传递依赖，发布包按本文件装依赖则没有它——插件会在
 # import 阶段以 ModuleNotFoundError 挂掉。同 pillow 的教训，显式声明。
-aiohttp>=3.9
+aiohttp>=3.14.5
