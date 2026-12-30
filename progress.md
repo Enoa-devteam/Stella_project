@@ -1,3 +1,9 @@
+## 2026-12-30 — #136 公开评测与历史证据回查
+
+- Scope / Files。AOEDE-MNEME-BENCH-IMPL 仍 blocked。按 #136 续接，在 `2045f1d` 上完成记忆句型、端点配置、B05 配对与分阶段裁判、历史证据只读回查、B06 校准工具。详见[日期报告](docs/reports/2026-12-30-issue-136.md)。保留 #243 唯一 active_feature 与原始工作区。
+- Evidence。Windows 4,594 passed / 39 skipped / 4 failed，四项在基线同样失败。Ruff 和流程清单复验通过。隔离公开样本 40 条 accepted 中 37 条通过，3 条待复核。GitNexus 端点配置 CRITICAL 需审阅。
+- Next。夜间运行已排期，需逐窗检查完整度、累计成本、裁判及模型释放。两人独立标注、真实数据采集与平台同意仍待安排。产品和发布 NOT READY。
+
 ## 2026-12-01 — Mneme SQLite + Markdown 双存储实施与 PR 准备
 
 - 结果：按 GitNexus 计划实现 WP01–WP07 本地范围，分支 codex/mneme-markdown-dual-storage 基于 origin/main@28c714c1；代码位于独立 Codex worktree，原工作区未提交内容未混入。
