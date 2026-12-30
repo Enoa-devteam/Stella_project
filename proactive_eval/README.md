@@ -88,3 +88,11 @@ Rerun this command to resume. The judge checks model ID, endpoint, source hashes
 ### Historical evidence
 
 Run `python -m proactive_eval.audit_evidence COPY.db [COPY2.db ...]` only on closed, standalone SQLite backups. The command rechecks each accepted source span with its saved provenance and current candidate type, verifies the source snapshot against the backup and reports aggregate counts only. It never updates memories or reconstructs the full original consolidation batch. A flag requests review. It does not authorize removal.
+
+## B06 synthetic Chinese dev calibration
+
+Run `python -m proactive_eval.b06 --prepare D:\stella-runs\b06-dev30` with a new directory. Give each independent Chinese-speaking annotator just one of the two local HTML files. They contain the same 30 synthetic contexts in different orders and show a turn at a time. Export progress before closing the page and reload the saved JSON in the same packet. Neither packet includes system outputs, gold labels, evaluation strata or real user data.
+
+For each turn mark whether a reply is welcome (SPEAK, SILENT or AMBIGUOUS), the allowed window and target, memory necessity, and supporting evidence or none. Record permission and rate limits in the window, separately from semantic welcome. Preserve disagreements for a third reviewer. Never infer WAIT or DROP from SILENT.
+
+Run `python -m proactive_eval.b06 --compare A.json B.json` on both completed exports. It requires the same material and guide, every decision and different rater packets. The report gives three-class Cohen's kappa for welcome, disagreement rate, label distributions and decision IDs requiring review. Undefined or below 0.60 means revise guidance and relabel dev. Distinct files cannot establish human independence. This is only the calibration subset. The complete 240 contexts, anonymous paired review of 120 outputs, adjudication and holdout authorization remain separate requirements.
