@@ -200,6 +200,7 @@ WebUI「提供商」页（`/#/providers`，后端 `webui/services/providers.py`�
 **旧槽名**：2026-09-24 之前的五槽已收敛为上面三槽——`LOCAL` / `ONLINE_CHAT` → `CHAT`，`ONLINE_MEMORY` / `EXTRA` → `MEMORY`，`EXTRA_VISION` → `VISION`。角色绑定、`FALLBACK_ENDPOINT` 与 `MEMORY_EMBEDDING_GATE` 里的旧槽名在解析时自动归一（`core/llm/registry.py::_normalize_slot`）；旧前缀的端点键（如 `LLM_ENDPOINT_LOCAL_BASE_URL`）只在对应新键为空时作为回落读取，`deploy init` / `migrate` 会把它们换算成新键。旧的自定义槽 `LLM_ENDPOINT_EXTRA_<名>_*` 不再支持。
 
 - `MODEL` 是该槽的默认模型 ID，指到本槽的角色都用它（角色仍可单独覆盖，见下节）。
+- 在线端点可在 `.env` 设置 `LLM_ENDPOINT_<SLOT>_REASONING_EFFORT`，按实际使用的 CHAT、MEMORY 或 VISION 槽分别生效，重启后读取。留空时省略字段。若服务商支持关闭推理，可设 `LLM_ENDPOINT_MEMORY_REASONING_EFFORT=none`，减少整合和提取耗尽输出预算的风险。还可选 minimal、low、medium、high、xhigh。非法值会产生配置错误并省略字段，服务商不支持的值可能返回 400。本地槽始终发送 none。
 - `KIND` 只有 `local` / `online` 两个值，它是判据而非注释：`online` 端点没填 API key、或指向它的角色最终没有模型可用，都会被 `registry.validate()` 判成 **error**（`python -m deploy doctor` 会打出来）。三个槽出厂都是 `local`，**把某个槽换成在线服务商时必须显式写 `KIND=online`**：运行时不按有没有 key 或地址去猜（「提供商」页端点卡上的「类型（local/online）」写的就是它）。跑在 `127.0.0.1`、按上游厂商计费的中转网关同样要写 `online`。
 - `CONCURRENCY` 是该槽闸门的并发上限，同槽内 FIFO 严格串行。本机 LM Studio **不排队**，并发请求只会互相拖慢且难以归因，所以本地槽保持 `1`；在线端点可以放大到服务商允许的并发。
 - `TIMEOUT` 是单次请求超时，**与 `LLM_TIMEOUT` 不是一回事**——后者是 `core/pipeline.py` 的整轮回复预算。

@@ -149,12 +149,13 @@ statement_kind 与 type 必须按所属组填写）：
 - self_report（type=FACT）：「我住在X」「我居住在X」「我现在/目前住在X」「我来自X」「我出生于X」
   「我叫X」「我在X工作」；「I live in X」「I am from X」「I'm from X」「My name is X」
 - explicit_preference（type=PREFERENCE）：「我喜欢X」「我偏好X」「我不喜欢X」「我讨厌X」；
-  「I like X」「I prefer X」「I don't like X」「I dislike X」
-- identity_state（type=FACT）：「我是X」「我有X」；「I am X」「I have X」
+  「我最喜欢X」「My favorite is X」「My favourite is X」「I like X」「I prefer X」「I don't like X」「I dislike X」
+- identity_state（type=FACT）：「我是X」「我有X」；「I am X」「I have X」「I'm Emma」（仅明确的单名自我介绍）
 - plan_intent（type=PLAN）：「我打算X」「我想X」「我要X」「我正在X」；
   「I'm going to X」「I'm planning on/to X」「I want to X」
 - ability_habit（type=FACT）：「我会X」（能力，不是将来）；「I can X」「I play X」「I sing X」
-- past_event（type=FACT）：「我以前/曾经X」；「I used to X」「I went to X」「I had X」
+- past_event（type=FACT）：「我以前/曾经X」；「I used to X」「I went to X」「I had X」「我买了X」「I bought X」
+- 新增的购买、最喜欢及缩写自我介绍句型只取完整原消息，不截短疑问、否定或复合句
 - 其他第一人称陈述取**逐字原文**（含缩略/过去式），不要改写成三人称
 
 值段硬规则（全部刻板句型通用，违反任何一条契约都不会 accepted，候选本身照常输出）：

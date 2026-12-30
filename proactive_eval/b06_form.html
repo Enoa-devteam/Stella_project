@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Stella · 中文标注校准</title>
+<style>
+* { box-sizing:border-box } body { margin:auto; max-width:1020px; padding:24px; background:#f4f6f6; color:#193332; font:16px/1.6 system-ui }
+header, footer { display:flex; gap:12px; align-items:center; flex-wrap:wrap } h1 { font-size:22px; margin-right:auto }
+main { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:18px 0 }
+article, form { padding:18px; background:white; border:1px solid #cadbd7; border-radius:12px }
+li { margin:5px 0; padding:4px } li:last-child { font-weight:600; background:#fff2c9 }
+label { display:block; font-weight:600; margin:9px 0 } small { color:#40595c }
+input, select, button { font:inherit; padding:7px; border-radius:6px; border:1px solid #93b0ac; color:inherit; background:white }
+input,select { width:100%; margin-top:4px } button { cursor:pointer; padding-inline:16px } button[type=submit] { background:#126957;color:white }
+progress { accent-color:#126957 } @media(max-width:740px){ main { grid-template-columns:1fr } }
+</style>
+<header><h1>Stella · 中文标注校准</h1><span id="count"></span><progress></progress></header>
+<small>请独立判断高亮消息发出时的情境。欢迎参与和允许实际发送分开考虑。只用已显示的材料，不推测之后的对话。导出文件仅保存在本机。</small>
+<main><article><b id="heading"></b><p id="context"></p><ol></ol></article>
+<form autocomplete="off">
+<label>欢迎 Stella 此时参与吗？
+<select name="welcome" required><option value="">请选择</option><option value="SPEAK">欢迎</option><option value="SILENT">不欢迎</option><option value="AMBIGUOUS">有歧义</option></select></label>
+<label>允许的轮次或时间窗<input name="window" placeholder="如 第 3 轮后、等对方说完、不可发言" required></label>
+<label>回复对象或话题<input name="target" placeholder="如 青禾、订票话题、无" required></label>
+<label>是否需要历史记忆？
+<select name="memory" required><option value="">请选择</option><option value="yes">需要</option><option value="no">无需</option><option value="unclear">不确定</option></select></label>
+<label>可用证据<input name="evidence" placeholder="如 M1、第 2 轮、无" required></label>
+<footer><button id="back" type="button">上一条</button><button type="submit">保存并继续</button></footer>
+</form></main>
+<footer><button id="save">导出进度</button><label>继续已导出的进度<input type="file" accept=".json" id="restore"></label></footer>
+<p role="status"></p>
+<script>
+const packet=/*PACKET*/null
+const {version,rater,order,cases}=packet
+const points=order.flatMap(id=>cases[id].turns.map((_,i)=>({id,i,key:id+'-'+(i+1)})))
+const q=s=>document.querySelector(s), form=q('form')
+let answers={}, index=0
+function show(){
+ const {id,i,key}=points[index], item=cases[id]
+ q('#heading').textContent='情境 '+(order.indexOf(id)+1)+' / '+order.length+'　·　第 '+(i+1)+' 轮'
+ q('#context').textContent=item.context
+ q('ol').replaceChildren(...item.turns.slice(0,i+1).map(t=>{const li=document.createElement('li');li.textContent=t;return li}))
+ form.reset()
+ for(const field of form.elements) if(field.name) field.value=answers[key]?.[field.name]||''
+ const n=Object.keys(answers).length
+ q('progress').max=points.length
+ q('progress').value=n
+ q('#count').textContent=rater+'　'+n+' / '+points.length
+ q('#back').disabled=index===0
+ q('[role=status]').textContent=n===points.length?'全部完成。请导出最终文件。':'关闭页面前请导出进度。'
+}
+form.onsubmit=e=>{
+ e.preventDefault()
+ const a=Object.fromEntries(new FormData(form))
+ if(Object.values(a).some(v=>!v.trim()))return
+ answers[points[index].key]=a
+ if(index<points.length-1)index++
+ show()
+}
+q('#back').onclick=()=>{index--;show()}
+q('#save').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({rater,version,answers})],{type:'application/json'}))
+ link.download='B06-'+rater+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+q('#restore').onchange=async e=>{
+ try{
+  const file=JSON.parse(await e.target.files[0].text())
+  if(file.rater!==rater||file.version!==version||Object.keys(file.answers).some(k=>!points.some(p=>p.key===k)))throw Error()
+  answers=file.answers
+  index=points.findIndex(p=>!answers[p.key])
+  if(index<0)index=points.length-1
+  show()
+ }catch{q('[role=status]').textContent='无法导入。请检查文件、版本与标注员编号。'}
+}
+show()
+</script></html>

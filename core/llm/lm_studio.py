@@ -8,7 +8,7 @@ LM Studio：只要对方实现 ``/v1/chat/completions``，本类都能用。区�
 
 - ``kind="local"``：额外发 ``reasoning_effort="none"``。本地推理模型（如
   gemma-4-e4b）会把 token 全耗在思维链上导致 ``content`` 为空，必须关掉。
-- ``kind="online"``：**只发最小合规请求体**。多发一个厂商不认识的字段就是一次
+- ``kind="online"``：默认只发最小合规请求体，显式配置时才附加 reasoning_effort。多发一个厂商不认识的字段就是一次
   400，而「换一家就跑不通」正是本次改造要消灭的东西。厂商间的参数差异交给
   ``core.llm.compat`` 按错误体自适应，绝不用厂商白名单分流。
 
@@ -48,6 +48,7 @@ class OpenAICompatibleBackend(LLMBackend):
         slot: str = "",
         role: str = "",
         timeout: float = 120.0,
+        reasoning_effort: str = "",
     ):
         """初始化后端。
 
@@ -74,6 +75,7 @@ class OpenAICompatibleBackend(LLMBackend):
         # 没显式给 kind 时沿用旧判据：有 key 即远程。不要改成「默认 local」——
         # 那会让旧调用点对着在线端点发 reasoning_effort，直接 400。
         self.kind = (kind or ("online" if api_key else "local")).strip().lower()
+        self.reasoning_effort = reasoning_effort
         self.slot = slot
         self.role = role
         self.timeout = timeout if timeout and timeout > 0 else 120.0
@@ -126,6 +128,8 @@ class OpenAICompatibleBackend(LLMBackend):
             # content 为空，禁用推理。判据是 kind 而不是「有没有 key」：
             # 本地 LM Studio 也可以设 key，那时旧判据会误判成在线、把推理放开。
             payload["reasoning_effort"] = "none"
+        elif self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
         return payload
 
     async def generate_detailed(self, prompt: str, system_prompt: str = "") -> tuple[str, str]:
@@ -221,8 +225,7 @@ class OpenAICompatibleBackend(LLMBackend):
                         )
                         return reply, finish
                 if finish == "length":
-                    # 空内容 + 截断 = 输出上限被思维链吃光，不是瞬时故障。online 端点不发
-                    # reasoning_effort（厂商中立），只能由用户在服务商侧关推理或调大上限。
+                    # 在线槽仅在显式配置且服务商支持时才可通过 reasoning_effort 控制推理。
                     last_error = RuntimeError(
                         f"LLM 返回空回复：max_tokens={self.max_tokens} 已被推理耗尽"
                         "（请在服务商侧关闭该模型的思考，或换非推理模型 / 调大该角色的 MAX_TOKENS）"

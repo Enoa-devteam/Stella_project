@@ -24,6 +24,7 @@ _SURFACE_FORMS = {
     "plan.going_to.en": "I'm going to X", "plan.want_to.en": "I want to X",
     "ability.can": "我会X", "ability.can.en": "I can X", "ability.play.en": "I play X",
     "past.used_to": "我以前/曾经X", "past.used_to.en": "I used to X",
+    "identity.intro.en": "I'm Emma", "past.bought": "我买了X", "past.bought.en": "I bought X",
     "past.went_to.en": "I went to X", "past.had.en": "I had X",
 }
 

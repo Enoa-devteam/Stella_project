@@ -71,6 +71,7 @@
       "properties": {
         "requested": {"type": "boolean"},
         "reply": {"$ref": "#/$defs/modelListing"},
+        "judge": {"$ref": "#/$defs/modelListing"},
         "memory": {"$ref": "#/$defs/modelListing"}
       },
       "additionalProperties": false

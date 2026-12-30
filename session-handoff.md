@@ -1,3 +1,10 @@
+## 2026-12-30 — #136 夜间评测交接
+
+- Objective。依照[日期报告](docs/reports/2026-12-30-issue-136.md)和[运行说明](proactive_eval/README.md)复核 B05 实测与 B06 校准。#136 保持 OPEN，独立保留下方 #243 工作。
+- Files / Evidence。写侧与评测 `d1cca21`，合成校准包 `30db1d3`。本轮只在隔离公开副本和模拟端点完成验证，未启动真实推理。已在本机登记 Stella-136-Nightly 和 Stella-136-Release。
+- Next。用 `Get-ScheduledTask -TaskName 'Stella-136-*' | Get-ScheduledTaskInfo` 检查状态。每晚 00:00–06:00 串行运行，核实独立评分报告和清理。禁止同时加载两套 Strata。不要将逐条结果或原始数据推送到仓库。
+- Blockers。真实数据下一阶段采集，B06 需双人校准与裁决，B07/B08、G5、平台和 VM 均 NOT READY。
+
 ## Current Handoff — Mneme SQLite + Markdown dual storage (2026-12-01)
 
 - Status：实现提交在 PR [#242](https://github.com/Enoa-devteam/Stella_project/pull/242)，开放并等待 review。未验证的发布/迁移/native parity 验收已提交为 [Issue #243](https://github.com/Enoa-devteam/Stella_project/issues/243)。最新 head `962cbb71b860b17b84debe8f1faa6fa6d437eaae` 的 GitHub CI 和 Dashboard CI 共 17 项 checks 全通过；不得自动合并。

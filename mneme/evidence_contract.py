@@ -138,10 +138,14 @@ _SELF_REPORT_PATTERNS = {
     ),
 }
 _PREFERENCE_PATTERN = re.compile(
-    r"我(?P<cue>喜欢|偏好|不喜欢|讨厌)(?P<value>[^，。！？!?；;]+)[。！]?"
+    r"我(?P<cue>喜欢|最喜欢|偏好|不喜欢|讨厌)(?P<value>[^，。！？!?；;]+)[。！]?"
 )
 _PREFERENCE_PATTERN_EN = re.compile(
     r"I (?P<cue>like|prefer|don't like|dislike) (?P<value>[^.!?;]+)[.!]?",
+    re.IGNORECASE,
+)
+_FAVORITE_PATTERN_EN = re.compile(
+    r"(?P<cue>My favou?rite is) (?P<value>[^.!?;]+)[.!]?",
     re.IGNORECASE,
 )
 
@@ -152,6 +156,11 @@ _PREFERENCE_PATTERN_EN = re.compile(
 # 其余新族→FACT。全部 positive only（保守起点）。
 _IDENTITY_STATE_PATTERNS = {
     "identity.state": re.compile(r"我是(?P<value>[^，。！？!?；;]+)[。！!]?"),
+    # A short, capitalized introduction is a state claim, never a profile rename.
+    "identity.intro.en": re.compile(
+        r"I['’]m (?!(?:Not|Sorry|Fine|Happy|Ready|Good|Here|There|Tired|Done|Back|OK|Okay|Hungry|Busy|Excited|Great|Sad|Sick|Free|Bored|Scared|Alone|Lost|Sure|Going)\b)"
+        r"(?P<value>[A-Z][a-z]{1,30})[.!]?"
+    ),
     "identity.have": re.compile(r"我有(?P<value>[^，。！？!?；;]+)[。！!]?"),
     "identity.state.en": re.compile(r"I am (?P<value>[^.!?;]+)[.!]?", re.IGNORECASE),
     # 完成时（I have been / cleaned / never seen）与义务（I have to）不是「拥有」
@@ -184,6 +193,8 @@ _PAST_EVENT_PATTERNS = {
     "past.used_to": re.compile(r"我(?:以前|曾经)(?P<value>[^，。！？!?；;]+)[。！!]?"),
     "past.used_to.en": re.compile(r"I used to (?P<value>[^.!?;]+)[.!]?", re.IGNORECASE),
     "past.went_to.en": re.compile(r"I went to (?P<value>[^.!?;]+)[.!]?", re.IGNORECASE),
+    "past.bought": re.compile(r"我买了(?!吗|没|什么)(?P<value>[^，。！？!?；;]+)[。！!]?"),
+    "past.bought.en": re.compile(r"I bought (?P<value>[^,.!?;]+)[.!]?", re.IGNORECASE),
     "past.had.en": re.compile(r"I had (?P<value>[^.!?;]+)[.!]?", re.IGNORECASE),
 }
 # kind → 候选 type 绑定（绑定不符 → status unknown，见 assess_candidate）。
@@ -249,7 +260,7 @@ def derive_contract(candidate: Mapping[str, Any], *, uid: str) -> dict[str, Any]
             match = pattern.fullmatch(span)
             if match:
                 hits.append((family_kind, predicate, match.group("value").strip(), "positive"))
-    for pattern in (_PREFERENCE_PATTERN, _PREFERENCE_PATTERN_EN):
+    for pattern in (_PREFERENCE_PATTERN, _PREFERENCE_PATTERN_EN, _FAVORITE_PATTERN_EN):
         match = pattern.fullmatch(span)
         if match:
             negative = match.group("cue").lower() in {"不喜欢", "讨厌", "don't like", "dislike"}
@@ -290,9 +301,9 @@ def _semantic_contract_matches(
     if statement_kind == "explicit_preference":
         if predicate != "preference.general":
             return False
-        match = _PREFERENCE_PATTERN.fullmatch(span.strip()) or _PREFERENCE_PATTERN_EN.fullmatch(
-            span.strip()
-        )
+        match = (_PREFERENCE_PATTERN.fullmatch(span.strip())
+                 or _PREFERENCE_PATTERN_EN.fullmatch(span.strip())
+                 or _FAVORITE_PATTERN_EN.fullmatch(span.strip()))
         if not match or match.group("value").strip() != expected_value:
             return False
         cue = match.group("cue").lower()
@@ -313,6 +324,9 @@ def _semantic_contract_matches(
         return False
     if polarity != "positive":  # 新族保守起点：仅接受肯定极性
         return False
+    if predicate in {"past.bought", "past.bought.en", "identity.intro.en"}:
+        match = family_patterns[predicate].fullmatch(span.strip())
+        return bool(match and match.group("value").strip() == expected_value)
     matched, value = _match_value_pattern(family_patterns[predicate], span)
     return bool(matched and value == expected_value)
 
@@ -717,10 +731,22 @@ def assess_candidate(
         assessment_reasons.append("value_placeholder")
     if _SECOND_PERSON_VALUE.search(canonical_value):
         assessment_reasons.append("value_second_person")
+    # New forms must stand on their own. A model can otherwise trim a question,
+    # a negation, or a longer name to a superficially valid literal substring.
+    expanded = predicate in {"past.bought", "past.bought.en", "identity.intro.en"} or (
+        predicate == "preference.general" and re.match(r"我最喜欢|my favou?rite is ", content, re.IGNORECASE)
+    )
+    if expanded and re.search(
+        r"^(?:not\b|no\b|nothing\b|不是|不|没)|(?:吗|么|呢|吧|没有|了没)[。！!]?$|"
+        r"\b(?:but|if|unless|or|instead)\b|但是|其实|并非|还是|或者", canonical_value, re.IGNORECASE
+    ):
+        assessment_reasons.append("ambiguous_expanded_value")
     source_text_by_id = {int(row["id"]): str(row.get("content") or "") for row in rows}
     for source_id, span in support_by_id.items():
         # 词内撇号（I'm / don't / daughter's）是英文拼写，不是引号；不剔除的话
         # 提示词列出的 I'm from X / I don't like X 句型永远无法 accepted。
+        if expanded and source_text_by_id[source_id].strip().rstrip(".!。！") != span.rstrip(".!。！"):
+            assessment_reasons.append("expanded_form_requires_whole_message")
         quote_probe = strip_inword_apostrophes(span)
         if _CONDITIONAL.search(span) or any(mark in quote_probe for mark in _QUOTE_MARKS):
             assessment_reasons.append("conditional_quoted_or_roleplay")
