@@ -147,6 +147,7 @@ class Endpoint:
     # 一家服务商的一份模型清单，"换服务商" 就该只改一处。角色仍可覆盖，见
     # _resolve_role_model。
     model: str = ""
+    reasoning_effort: str = ""
 
     @property
     def is_local(self) -> bool:
@@ -287,7 +288,14 @@ def _endpoint_from_settings(slot: str) -> Endpoint:
                 "同一份模型权重上的并发推理只会互相拖慢",
             )
         )
+    effort = ""
+    if kind == KIND_ONLINE:
+        effort = str(_env_value(prefix + "REASONING_EFFORT") or "").strip().lower()
+        if effort not in {"", "none", "minimal", "low", "medium", "high", "xhigh"}:
+            _issues.append(("error", f"端点 {slot} 的 REASONING_EFFORT 无效，已省略该字段"))
+            effort = ""
     return Endpoint(
+        reasoning_effort=effort,
         slot=slot,
         base_url=base_url,
         api_key=api_key,
@@ -684,6 +692,7 @@ def _build_backend(ep: Endpoint, b: RoleBinding, role: str) -> LLMBackend:
         slot=ep.slot,
         role=role,
         timeout=ep.timeout,
+        reasoning_effort=ep.reasoning_effort,
     )
 
 

@@ -153,6 +153,21 @@ def validate_args(args: argparse.Namespace) -> tuple[list[str], list[str], set[s
             raise ValueError("--judge-api-key requires --judge-base-url")
         if args.max_reply_tokens < 1 or args.max_judge_tokens < 1:
             raise ValueError("reply and judge token caps must be at least 1")
+    if args.defer_judge and (not set(tasks).issubset(MODEL_TASKS) or not args.judge_model
+                            or args.judge_model == args.llm_model or args.judge_api_key):
+        raise ValueError("--defer-judge requires a distinct --judge-model and no judge credentials")
+    if args.m6_extra_channels:
+        extra = args.m6_extra_channels
+        if ("m6" not in tasks or args.channel in extra or len(set(extra)) != len(extra)
+                or set(extra) - set(CHANNELS)):
+            raise ValueError("extra M6 channels must be distinct, supported and exclude --channel")
+        used.update(extra)
+    if args.m6_controls and "m6" not in tasks:
+        raise ValueError("--m6-controls requires m6")
+    if args.chmap_selection != "standard" and "joint" not in tasks:
+        raise ValueError("--chmap-selection requires joint")
+    if args.chmap_selection == "all" and args.chmap_records:
+        raise ValueError("all points requires --chmap-records 0")
     if "m6" in tasks:
         if args.m6_pairs < 1:
             raise ValueError("m6 requires at least one --m6-pairs pair")
@@ -216,13 +231,13 @@ def _model_preflight(args: argparse.Namespace, tasks: list[str]) -> dict[str, An
         "requested": True,
         "reply": _list_endpoint_models(
             args.llm_base_url,
-            [args.llm_model] if args.judge_base_url
+            [args.llm_model] if args.judge_base_url or args.defer_judge
             else [args.llm_model, args.judge_model or args.llm_model],
             args.llm_api_key,
             memory=False,
         ),
     }
-    if args.judge_base_url:
+    if args.judge_base_url and not args.defer_judge:
         result["judge"] = _list_endpoint_models(
             args.judge_base_url, [args.judge_model], args.judge_api_key, memory=False
         )
@@ -518,7 +533,9 @@ def _chat(llm: Any, budget: RunBudget, role: str, user: str, system: str | None,
     except BudgetExceededError:
         raise
     except EvalLLMError as exc:
+        budget.check_time()
         return {"ok": False, "error": str(exc)[:300]}
+    budget.check_time()
     if out.get("completion_tokens", 0) >= max_tokens:
         budget.record_truncation(role)
     return {"ok": True, **out}
@@ -575,7 +592,13 @@ async def _generate_and_judge(
         "reply_prompt_tokens": reply["prompt_tokens"],
         "reply_completion_tokens": reply["completion_tokens"],
     })
-    judge = _chat(llms["judge"], budget, "judge", judge_builder(item, text), None, args.max_judge_tokens)
+    judge_prompt = judge_builder(item, text)
+    if args.defer_judge:
+        row["judge_request"] = {"prompt": judge_prompt, "fields": list(judge_fields)}
+        row["judge"] = {"parse_status": "deferred"}
+        ckpt.add(row)
+        return
+    judge = _chat(llms["judge"], budget, "judge", judge_prompt, None, args.max_judge_tokens)
     if judge["ok"]:
         row["judge"] = prompts.parse_judge(judge["text"], judge_fields)
         row["judge_raw"] = judge["text"][:400]
@@ -585,30 +608,37 @@ async def _generate_and_judge(
     ckpt.add(row)
 
 
+async def _memuse_cell(item: dict[str, Any], condition: str, corpus: list[dict[str, Any]],
+                       args: argparse.Namespace, root: Path, ckpt: Checkpoint, llms: dict[str, Any],
+                       budget: RunBudget, retrieve: Retrieval) -> None:
+    """Share the exact same empty-store control between joint and M6, including on resume."""
+    key = f"joint|memuse|{item['item_id']}|{condition}"
+    if ckpt.has(key):
+        return
+    fields = ("integration", "referenced", "fabricated") if item["polarity"] == "positive" \
+        else ("unprompted_recall", "fabricated_recall")
+    await _generate_and_judge(
+        task="joint-memuse", key=key, item=item, condition=condition,
+        user_id=item["actor"]["user_id"],
+        store_dir=root / "stores" / "joint" / item["item_id"] / condition,
+        memories=_memuse_condition_rows(item, condition, corpus),
+        query=item["actor"]["trigger"], channel=args.channel,
+        reply_builder=prompts.build_memuse_reply, reply_turns=item["actor"]["current_turns"],
+        judge_builder=(prompts.build_memuse_judge_pos if item["polarity"] == "positive"
+                       else prompts.build_memuse_judge_neg),
+        judge_fields=fields, llms=llms, budget=budget, args=args, ckpt=ckpt, retrieve=retrieve,
+        extra={"polarity": item["polarity"], "pair_id": item["pair_id"],
+               "fact_count": len(item["scorer"].get("sub_questions") or [])},
+    )
+
+
 async def run_joint(memuse: list[dict[str, Any]], corpus: list[dict[str, Any]], chmap_points: list[dict[str, Any]],
                     args: argparse.Namespace, root: Path, ckpt: Checkpoint, llms: dict[str, Any],
                     budget: RunBudget, retrieve: Retrieval) -> None:
     for item in memuse:
         conditions = ("M0", "M1", "MS") if item["polarity"] == "positive" else ("M0", "MS")
         for condition in conditions:
-            key = f"joint|memuse|{item['item_id']}|{condition}"
-            if ckpt.has(key):
-                continue
-            fields = ("integration", "referenced", "fabricated") if item["polarity"] == "positive" \
-                else ("unprompted_recall", "fabricated_recall")
-            await _generate_and_judge(
-                task="joint-memuse", key=key, item=item, condition=condition,
-                user_id=item["actor"]["user_id"],
-                store_dir=root / "stores" / "joint" / item["item_id"] / condition,
-                memories=_memuse_condition_rows(item, condition, corpus),
-                query=item["actor"]["trigger"], channel=args.channel,
-                reply_builder=prompts.build_memuse_reply, reply_turns=item["actor"]["current_turns"],
-                judge_builder=(prompts.build_memuse_judge_pos if item["polarity"] == "positive"
-                               else prompts.build_memuse_judge_neg),
-                judge_fields=fields, llms=llms, budget=budget, args=args, ckpt=ckpt, retrieve=retrieve,
-                extra={"polarity": item["polarity"], "pair_id": item["pair_id"],
-                       "fact_count": len(item["scorer"].get("sub_questions") or [])},
-            )
+            await _memuse_cell(item, condition, corpus, args, root, ckpt, llms, budget, retrieve)
     for point in chmap_points:
         for condition in ("M0", "M1", "M2"):
             key = f"joint|chmap|{point['item_id']}|{condition}"
@@ -700,6 +730,7 @@ async def run_pairing(questions: list[dict[str, Any]], corpus: list[dict[str, An
                 except BudgetExceededError:
                     raise
                 except EvalLLMError as exc:
+                    budget.check_time()
                     row.update({"generation": "FAILED", "error": str(exc)[:300], "verdict": None})
                     ckpt.add(row)
                     continue
@@ -710,9 +741,12 @@ async def run_pairing(questions: list[dict[str, Any]], corpus: list[dict[str, An
                 "pack_memory_count": record.get("pack_memory_count"),
                 "retrieved_ids": [str(v) for v in record.get("retrieved_ids") or []],
             })
-            judge = _chat(llms["judge"], budget, "judge",
-                          build_judge_prompt(q["question"], q["gold_answer"], record["answer"]),
-                          None, args.max_judge_tokens)
+            judge_prompt = build_judge_prompt(q["question"], q["gold_answer"], record["answer"])
+            if args.defer_judge:
+                row.update(judge_request={"prompt": judge_prompt}, verdict=None)
+                ckpt.add(row)
+                continue
+            judge = _chat(llms["judge"], budget, "judge", judge_prompt, None, args.max_judge_tokens)
             row["verdict"] = parse_verdict(judge["text"])["verdict"] if judge["ok"] else None
             ckpt.add(row)
 
@@ -759,7 +793,8 @@ async def run_m6(memuse: list[dict[str, Any]], raw: dict[str, dict[str, Any]], a
     from memory_eval.b04 import _run_track, _save_meta
     from memory_eval.b04_ingress import ProductionReplayEnv
 
-    chosen = set(select_m6_pairs(memuse, raw, args.m6_pairs))
+    ordered_pairs = select_m6_pairs(memuse, raw, args.m6_pairs)
+    chosen = set(ordered_pairs)
     track_args = argparse.Namespace(
         stage="ingest", mode="rule", pack_mode="auto", consolidation="oracle",
         embedding_base_url=None, embedding_model=None,
@@ -768,11 +803,36 @@ async def run_m6(memuse: list[dict[str, Any]], raw: dict[str, dict[str, Any]], a
     m6_root = root / "m6"
     m6_root.mkdir(parents=True, exist_ok=True)
     meta.setdefault("m6", {"inserted_sessions": {}, "backend_roles": {}, "capture_gates": {}})
-    for offset, item in enumerate(i for i in memuse if i["pair_id"] in chosen):
+    selected = list(enumerate(i for i in memuse if i["pair_id"] in chosen))
+    if args.defer_judge:
+        selected.sort(key=lambda pair: ordered_pairs.index(pair[1]["pair_id"]))
+    for offset, item in selected:
+        budget.check_time()
+        if args.m6_controls:
+            await _memuse_cell(item, "M0", [], args, root, ckpt, llms, budget, retrieve)
         group_id = 881000 + offset
         scenario = memuse_scenario(item, raw[item["item_id"]], group_id)
-        track = await _run_track(track_args, scenario, "production", m6_root, meta["m6"], budget,
+        # Production replay inserts messages before consolidation. If a window closes
+        # mid-session, never resume that half-written database or duplicate its rows.
+        track_root = m6_root
+        state = meta["m6"]
+        if args.defer_judge:
+            completed = meta.setdefault("m6_completed", {})
+            saved = completed.get(item["item_id"])
+            if saved:
+                track_root = m6_root / saved["directory"]
+                state = saved["state"]
+                if not (track_root / "production" / scenario["scenario_id"] /
+                        (scenario["scenario_id"] + ".db")).is_file():
+                    raise ValueError("missing completed M6 database")
+            else:
+                track_root = Path(tempfile.mkdtemp(dir=m6_root, prefix="attempt-"))
+                state = {"inserted_sessions": {}, "backend_roles": {}, "capture_gates": {}}
+        track = await _run_track(track_args, scenario, "production", track_root, state, budget,
                                  None, None, [])
+        if args.defer_judge:
+            budget.check_time()
+            completed[item["item_id"]] = {"directory": track_root.name, "state": state}
         _save_meta(root, meta)
         summaries.append({
             "item_id": item["item_id"], "polarity": item["polarity"], "pair_id": item["pair_id"],
@@ -781,28 +841,31 @@ async def run_m6(memuse: list[dict[str, Any]], raw: dict[str, dict[str, Any]], a
             "capture_gate_state": (track.get("capture_gate") or {}).get("state"),
             "messages": sum(len(s["messages"]) for s in scenario["sessions"]),
         })
-        key = f"m6|{item['item_id']}|M6"
-        if ckpt.has(key):
-            continue
-        env = ProductionReplayEnv(m6_root / "production" / scenario["scenario_id"], scenario)
+        channels = [args.channel, *args.m6_extra_channels]
+        env = ProductionReplayEnv(track_root / "production" / scenario["scenario_id"], scenario)
         with env.session():
             from config.spaces import resolve_space
 
             fields = ("integration", "referenced", "fabricated") if item["polarity"] == "positive" \
                 else ("unprompted_recall", "fabricated_recall")
-            await _generate_and_judge(
-                task="m6", key=key, item=item, condition="M6", store_dir=env.workdir,
-                user_id="9310001",
-                memories=[], query=item["actor"]["trigger"], channel=args.channel,
-                reply_builder=prompts.build_memuse_reply, reply_turns=item["actor"]["current_turns"],
-                judge_builder=(prompts.build_memuse_judge_pos if item["polarity"] == "positive"
-                               else prompts.build_memuse_judge_neg),
-                judge_fields=fields, llms=llms, budget=budget, args=args, ckpt=ckpt, retrieve=retrieve,
-                extra={"polarity": item["polarity"], "pair_id": item["pair_id"],
-                       "fact_count": len(item["scorer"].get("sub_questions") or []),
-                       "store_memories_active": track["funnel"].get("memories_active")},
-                space=resolve_space(group_id), existing_env=env,
-            )
+            for channel in channels:
+                task = "m6" if channel == args.channel else "m6-" + channel
+                key = f"{task}|{item['item_id']}|M6"
+                if ckpt.has(key):
+                    continue
+                await _generate_and_judge(
+                    task=task, key=key, item=item, condition="M6", store_dir=env.workdir,
+                    user_id="9310001",
+                    memories=[], query=item["actor"]["trigger"], channel=channel,
+                    reply_builder=prompts.build_memuse_reply, reply_turns=item["actor"]["current_turns"],
+                    judge_builder=(prompts.build_memuse_judge_pos if item["polarity"] == "positive"
+                                   else prompts.build_memuse_judge_neg),
+                    judge_fields=fields, llms=llms, budget=budget, args=args, ckpt=ckpt, retrieve=retrieve,
+                    extra={"polarity": item["polarity"], "pair_id": item["pair_id"],
+                           "fact_count": len(item["scorer"].get("sub_questions") or []),
+                           "store_memories_active": track["funnel"].get("memories_active")},
+                    space=resolve_space(group_id), existing_env=env,
+                )
     return summaries
 
 
@@ -824,8 +887,11 @@ def _paired(rows: list[dict[str, Any]], control: str, treatment: str, field: str
         by_item.setdefault(row.get("qid") or row["item_id"], {})[row[cond_key]] = row
     pairs = []
     unscored = 0
+    incomplete = 0
     for cells in by_item.values():
         if control not in cells or treatment not in cells:
+            if control in cells or treatment in cells:
+                incomplete += 1
             continue
         a = _judge_value(cells[control], field) if field != "verdict" else _verdict(cells[control])
         b = _judge_value(cells[treatment], field) if field != "verdict" else _verdict(cells[treatment])
@@ -835,7 +901,7 @@ def _paired(rows: list[dict[str, Any]], control: str, treatment: str, field: str
         pairs.append((cells[control]["cluster"], float(a), float(b)))
     out = data.paired_cluster_bootstrap(pairs, replicates=args.bootstrap_replicates, seed=args.seed)
     out.update({"control": control, "treatment": treatment, "metric": field,
-                "pairs_excluded_unscored": unscored})
+                "pairs_excluded_unscored": unscored, "pairs_missing_cell": incomplete})
     return out
 
 
@@ -876,6 +942,11 @@ def aggregate(ckpt: Checkpoint, args: argparse.Namespace, rank_items: list[dict[
     mu = ckpt.task_rows("joint-memuse") + ckpt.task_rows("m6")
     if mu:
         out["memuse_natural"] = _memuse_summary(mu, args)
+    for channel in args.m6_extra_channels:
+        extra = ckpt.task_rows("m6-" + channel)
+        if extra:
+            controls = [r for r in mu if r["condition"] == "M0"]
+            out.setdefault("m6_by_channel", {})[channel] = _memuse_summary(controls + extra, args)
     ch = ckpt.task_rows("joint-chmap")
     if ch:
         out["chmap_callback"] = _chmap_summary(ch, args)
@@ -997,6 +1068,8 @@ def _effective_config(args: argparse.Namespace, tasks: list[str], datasets: dict
     from memory_eval.b04 import _safe_endpoint, _sha256
 
     code = {name: _sha256(Path(__file__).with_name(name)) for name in ("b05.py", "b05_data.py", "b05_prompts.py")}
+    if args.defer_judge:
+        code["b05_judge.py"] = _sha256(Path(__file__).with_name("b05_judge.py"))
     for name in ("answer.py", "judge.py", "sufficiency.py", "pack_representation.py",
                  "b04.py", "b04_ingress.py", "isolation.py"):
         code[f"memory_eval/{name}"] = _sha256(_REPO / "memory_eval" / name)
@@ -1004,7 +1077,8 @@ def _effective_config(args: argparse.Namespace, tasks: list[str], datasets: dict
                  "memory_rust/selector.py", "memory_rust/backend.py", "memory_rust/python_backend.py",
                  # m6 写侧：换了整合 / 提取 / 审核代码就不能续跑旧工作目录
                  "mneme/consolidator.py", "mneme/consolidation_prompt.py", "mneme/extraction_prompt.py",
-                 "mneme/evidence_contract.py", "mneme/memory_manager.py"):
+                 "mneme/evidence_contract.py", "mneme/memory_manager.py", "config/settings.py",
+                 "core/llm/lm_studio.py", "core/llm/registry.py"):
         code[name] = _sha256(_REPO / name)
     cfg: dict[str, Any] = {
         "fingerprint_schema": FINGERPRINT_SCHEMA,
@@ -1016,6 +1090,8 @@ def _effective_config(args: argparse.Namespace, tasks: list[str], datasets: dict
         "model_preflight": model_preflight,
         "channel": args.channel,
         "rank_channels": args.rank_channels,
+        "defer_judge": args.defer_judge,
+        "m6_extra_channels": args.m6_extra_channels,
         "embedding_model": {"base_url": _safe_endpoint(args.embedding_base_url), "model": args.embedding_model},
         "seed": args.seed,
         "bootstrap_replicates": args.bootstrap_replicates,
@@ -1034,7 +1110,8 @@ def _effective_config(args: argparse.Namespace, tasks: list[str], datasets: dict
     if "m6" in tasks:
         from memory_eval.b04 import _memory_backend_identity
 
-        cfg["m6"] = {"pairs": args.m6_pairs, "memory_backend": _memory_backend_identity(args)}
+        cfg["m6"] = {"pairs": args.m6_pairs, "controls": args.m6_controls,
+                     "memory_backend": _memory_backend_identity(args)}
     return cfg
 
 
@@ -1085,7 +1162,9 @@ async def run(args: argparse.Namespace) -> int:
     }
     rank_items = data.load_chmap_rank(_REPO / _RAW / "chmap-data" / "topic_rank" / "test.json", seed=args.seed)
     all_points = data.load_chmap_callback(_REPO / _RAW / "chmap-data" / "overall_dialouge_view" / "test.json")
-    chmap_points = data.select_chmap_points(all_points, args.chmap_records, args.seed)
+    chmap_points = (all_points if args.chmap_selection == "all"
+                    else [] if args.chmap_selection == "none"
+                    else data.select_chmap_points(all_points, args.chmap_records, args.seed))
     memuse_sel = memuse if args.memuse_pairs <= 0 else [
         i for i in memuse if i["pair_id"] in sorted({x["pair_id"] for x in memuse})[:args.memuse_pairs]
     ]
@@ -1094,6 +1173,7 @@ async def run(args: argparse.Namespace) -> int:
         "memuse_items": [i["item_id"] for i in memuse_sel],
         "chmap_points": [p["item_id"] for p in chmap_points],
         "chmap_records_requested": args.chmap_records,
+        "chmap_selection": args.chmap_selection,
         "chmap_points_total": len(all_points),
         "pairing_qids": [q["qid"] for q in pairing_questions],
         "rank_items": len(rank_items),
@@ -1116,7 +1196,10 @@ async def run(args: argparse.Namespace) -> int:
         )
 
         _apply_memory_backend_overrides(_memory_backend_overrides(args))
-    budget = RunBudget(args.max_calls, args.max_runtime_seconds)
+    seconds = args.max_runtime_seconds
+    if args.stop_at_unix is not None:
+        seconds = min(seconds, int(args.stop_at_unix - time.time()))
+    budget = RunBudget(args.max_calls, seconds)
     llms: dict[str, Any] = {}
     if MODEL_TASKS & set(tasks):
         from memory_eval.b04 import BudgetedEvalLLM
@@ -1169,13 +1252,17 @@ async def run(args: argparse.Namespace) -> int:
     for task in tasks:
         task_status.setdefault(task, "NOT_RUN")
 
+    if args.defer_judge and not errors:
+        meta["deferred_rows_sha256"] = data.sha256_file(ckpt.path)
+        _save_meta(workdir, meta)
+
     report = {
         "report_schema": REPORT_SCHEMA,
         "generated_at": _utcnow(),
         "git_head": _git_head(),
         "run_fingerprint": fingerprint,
         "fingerprint_inputs": effective,
-        "status": "MEASURED_IN_SCOPE" if not errors else "PARTIAL",
+        "status": "MEASURED_IN_SCOPE" if not errors and not args.defer_judge else "PARTIAL",
         "task_status": task_status,
         "errors": errors,
         "retrieval_backend": retrieval_backend,
@@ -1199,6 +1286,7 @@ async def run(args: argparse.Namespace) -> int:
             "NOT_APPLICABLE on this branch and every model cell is a fixed-decision content measurement.",
         ],
         "limitations": [
+            *(["Generation only. Judge pending."] if args.defer_judge else []),
             "Reply/judge prompts are evaluation-only (versioned and hashed); they are not the production "
             "reply prompt and load no persona or user configuration.",
             "The judge is the same model as the replier unless judge_model.same_as_reply_model is false: self-evaluation "
@@ -1264,10 +1352,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--chmap-records", type=int, default=30)
     p.add_argument("--memuse-pairs", type=int, default=0, help="0 = all 72 pairs")
     p.add_argument("--m6-pairs", type=int, default=2)
+    p.add_argument("--m6-controls", action="store_true",
+                   help="include matched no-memory M0 rows for selected M6 items (shared with joint)")
+    p.add_argument("--chmap-selection", choices=("standard", "all", "none"), default="standard",
+                   help="joint only: original selection, exploratory all points (records=0), or MemUse only")
     p.add_argument("--seed", type=int, default=20261104)
     p.add_argument("--bootstrap-replicates", type=int, default=2000)
     p.add_argument("--llm-base-url", default=None)
     p.add_argument("--llm-model", default=None)
+    p.add_argument("--defer-judge", action="store_true",
+                   help="save private judge inputs locally for a separate b05_judge run")
+    p.add_argument("--m6-extra-channels", nargs="+", choices=CHANNELS, default=[])
+    p.add_argument("--stop-at-unix", type=int, help="shorten this invocation without changing resume identity")
     p.add_argument("--judge-model", default=None)
     p.add_argument("--judge-base-url", default=None,
                    help="separate judge endpoint ending in /v1; default: the reply endpoint")

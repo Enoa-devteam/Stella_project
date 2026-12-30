@@ -64,3 +64,27 @@ The model tasks measure fixed-decision reply content: this branch's participatio
 ## Readiness
 
 B00 freezes the offline protocol and data fingerprints. It does not certify model behavior, real QQ/WebChat delivery, release payloads, or Windows installation. See the date-stamped B00 report and the task state in `progress.md` for the exact run evidence and remaining gates.
+
+### Matched M6 and two-stage judging
+
+`--m6-controls` includes the no-memory M0 for each selected item and reuses its joint checkpoint if present. Without `--memuse-pairs`, `--m6-pairs 72` uses all pairs. Smaller M6 runs select the shortest combined histories. The report separates missing cells from unscored pairs. `--m6-extra-channels embedding hybrid` evaluates both retrieval modes on the same completed write replay. Each contrast shares the primary empty-store M0. Never count channels as independent samples.
+
+Joint uses the original ChMap selection by default (156 of 417 points with all records). Choose `--chmap-selection none` for MemUse only. `--chmap-selection all --chmap-records 0` is a separate exploratory protocol covering every point. Selection, channels, prompt version and judge identity participate in the resume fingerprint.
+
+For machines that can host one model at a time, run generation with the reply model loaded and a distinct planned judge ID. This example assumes a local server and uses placeholders for the model IDs.
+
+```powershell
+python -m proactive_eval.b05 --workdir D:\stella-runs\m6-paired --tasks m6 --channel rule --m6-controls --m6-pairs 72 --llm-base-url http://127.0.0.1:8081/v1 --llm-model REPLY --memory-base-url http://127.0.0.1:8081 --memory-model REPLY --defer-judge --judge-model JUDGE --max-calls 2000 --max-runtime-seconds 18000
+```
+
+Use the same options with `--resume` on subsequent invocations. `--stop-at-unix` can shorten one invocation without changing the declared budgets. A deferred M6 ingestion interrupted mid-item retains the partial database for diagnosis and retries that item in a fresh directory. Generation reports stay `PARTIAL` while awaiting the judge. Once every generation task is `COMPLETE`, unload the reply model, verify it has exited and load the chosen judge at the declared address.
+
+```powershell
+python -m proactive_eval.b05_judge --workdir D:\stella-runs\m6-paired --judge-base-url http://127.0.0.1:8081/v1 --judge-model JUDGE --max-calls 1000
+```
+
+Rerun this command to resume. The judge checks model ID, endpoint, source hashes and row counts before scoring. `report/independent_judge.json` contains aggregates. Review generation failures, judge parse failures, embedding failures and actual coverage before interpreting any score. Do not publish private prompts, row-level scores, raw datasets or databases.
+
+### Historical evidence
+
+Run `python -m proactive_eval.audit_evidence COPY.db [COPY2.db ...]` only on closed, standalone SQLite backups. The command rechecks each accepted source span with its saved provenance and current candidate type, verifies the source snapshot against the backup and reports aggregate counts only. It never updates memories or reconstructs the full original consolidation batch. A flag requests review. It does not authorize removal.

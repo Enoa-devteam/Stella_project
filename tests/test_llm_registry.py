@@ -1146,3 +1146,23 @@ def test_settings_endpoint_slot_helper_falls_back_to_legacy_keys(monkeypatch):
                                 "LLM_ENDPOINT_LOCAL_")
         == "http://default"
     )
+
+
+@pytest.mark.parametrize("effort", ["", "none", "minimal", "low", "medium", "high", "xhigh"])
+def test_online_effort_is_scoped_to_selected_endpoint(env, effort):
+    env(LLM_ENDPOINT_MEMORY_KIND="online", LLM_ENDPOINT_MEMORY_API_KEY="test",
+        LLM_ENDPOINT_MEMORY_REASONING_EFFORT=f" {effort.upper()} ",
+        LLM_ENDPOINT_CHAT_KIND="online", LLM_ENDPOINT_CHAT_API_KEY="chat",
+        LLM_ENDPOINT_CHAT_REASONING_EFFORT="")
+    primary = registry.backend_for(registry.ROLE_CONSOLIDATION)
+    alternate = registry.backend_for_endpoint(registry.ROLE_CONSOLIDATION, "CHAT")
+    assert primary._base_payload("x", "").get("reasoning_effort") == (effort or None)
+    assert "reasoning_effort" not in alternate._base_payload("x", "")
+
+
+def test_invalid_effort_is_omitted_and_local_fixed(env):
+    env(LLM_ENDPOINT_MEMORY_KIND="online", LLM_ENDPOINT_MEMORY_API_KEY="test",
+        LLM_ENDPOINT_MEMORY_REASONING_EFFORT="typo", LLM_ENDPOINT_CHAT_REASONING_EFFORT="high")
+    assert any("REASONING_EFFORT" in issue for issue in _issues("error"))
+    assert "reasoning_effort" not in registry.backend_for(registry.ROLE_CONSOLIDATION)._base_payload("x", "")
+    assert registry.backend_for(registry.ROLE_CHAT)._base_payload("x", "")["reasoning_effort"] == "none"

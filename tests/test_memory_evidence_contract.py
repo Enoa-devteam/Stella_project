@@ -489,3 +489,37 @@ def test_pronoun_only_value_is_not_a_fact(tmp_path, content, kind, type_, accept
     assert (result["status"] == "accepted") is accepted
     if not accepted:
         assert "value_pronoun_only" in result["reason"]
+
+
+@pytest.mark.parametrize("text, kind, type_, value", [
+    ("I bought a violin.", "past_event", "FACT", "a violin"),
+    ("我买了新相机", "past_event", "FACT", "新相机"),
+    ("I'm Emma.", "identity_state", "FACT", "Emma"),
+    ("I’m Jenny", "identity_state", "FACT", "Jenny"),
+    ("My favorite is jazz.", "explicit_preference", "PREFERENCE", "jazz"),
+    ("My favourite is tea", "explicit_preference", "PREFERENCE", "tea"),
+    ("我最喜欢红茶", "explicit_preference", "PREFERENCE", "红茶"),
+    ("I don't like tea", "explicit_preference", "PREFERENCE", "tea"),
+])
+def test_added_forms_keep_literal_values(tmp_path, text, kind, type_, value):
+    result = _assess_compact(tmp_path, text, text, kind, type_)
+    assert result["status"] == "accepted", result["reason"]
+    assert result["provenance"]["canonical_value"] == value
+    assert result["provenance"]["polarity"] == ("negative" if "don't" in text else "positive")
+
+
+@pytest.mark.parametrize("source, span, kind, type_", [
+    ("I bought a car?", "I bought a car", "past_event", "FACT"),
+    ("如果我买了相机", "我买了相机", "past_event", "FACT"),
+    ("我买了相机吗", "我买了相机吗", "past_event", "FACT"),
+    ("I bought it.", "I bought it.", "past_event", "FACT"),
+    ("I'm Emma's brother", "I'm Emma", "identity_state", "FACT"),
+    ("I'm not Emma", "I'm not Emma", "identity_state", "FACT"),
+    ("I'm Happy", "I'm Happy", "identity_state", "FACT"),
+    ("I'm Emma", "I'm Emma", "self_report", "FACT"),
+    ("My favorite is not tea", "My favorite is not tea", "explicit_preference", "PREFERENCE"),
+    ("我最喜欢这个", "我最喜欢这个", "explicit_preference", "PREFERENCE"),
+    ("My favorite is tea", "My favorite is tea", "explicit_preference", "FACT"),
+])
+def test_added_forms_reject_unbound_or_partial_statements(tmp_path, source, span, kind, type_):
+    assert _assess_compact(tmp_path, source, span, kind, type_)["status"] != "accepted"

@@ -91,6 +91,7 @@ def _probe_backend(role: str, temperature: float | None) -> LMStudioBackend:
         slot=ep.slot,
         role=role,
         timeout=ep.timeout,
+        reasoning_effort=ep.reasoning_effort,
     )
 
 # 信号密度分层在 windows_raw.json 里的索引范围
